@@ -5,14 +5,15 @@ export type NavItem = {
 };
 
 // V2 정보구조(IA) 기준 GNB. 메뉴명/경로 변경은 이 파일에서만 한다.
+// V1 실제 서브메뉴(화면 확인): 회사소개 3개, 장비현황 = 경호·경비 / 청소·미화
 export const NAV: NavItem[] = [
   {
     label: "회사소개",
     href: "/about",
     children: [
-      { label: "인사말·비전", href: "/about" },
+      { label: "대표이사 인사말", href: "/about" },
       { label: "회사 연혁", href: "/about/history" },
-      { label: "인증·면허", href: "/about/certifications" },
+      { label: "조직도", href: "/about/organization" },
       { label: "오시는 길", href: "/about/location" },
     ],
   },
@@ -20,9 +21,9 @@ export const NAV: NavItem[] = [
     label: "사업영역",
     href: "/services",
     children: [
-      { label: "장비 현황", href: "/services/equipment" },
-      { label: "도급 서비스", href: "/services/subcontract" },
-      { label: "진행 프로세스", href: "/services/process" },
+      { label: "경호·경비", href: "/services/security" },
+      { label: "청소·미화", href: "/services/cleaning" },
+      { label: "도급 현황", href: "/services/subcontract" },
     ],
   },
   {
