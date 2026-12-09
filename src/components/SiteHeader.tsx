@@ -55,11 +55,11 @@ export default function SiteHeader() {
       {/* 모바일 전체 메뉴: 흰 패널, 큰 메뉴 항목(하위는 펼침), 회사 정보 */}
       <div id="mobile-menu" className={open ? "m-menu is-open" : "m-menu"} aria-hidden={!open}>
         <div className="m-menu__top">
-          <span className="m-menu__brand">{company.name}</span>
           <button type="button" className="m-menu__close" onClick={close} aria-label="메뉴 닫기">
             ✕
           </button>
         </div>
+        <p className="m-menu__logo">{company.name}</p>
         <nav aria-label="모바일 주 메뉴">
           <ul className="m-menu__list">
             {NAV.map((item) => {
