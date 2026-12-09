@@ -123,12 +123,14 @@ export default function Home() {
           <ul className="v4-detail">
             {detailServices.map((item, index) => (
               <li key={item.title}>
-                <Link href="/services/security" className="v4-detail-card">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">{detailIcons[index]}</svg>
-                  <span className="v4-detail-title">{item.title}</span>
-                  <span className="v4-detail-desc">{item.desc}</span>
-                  <span className="v4-detail-more">자세히 보기 →</span>
-                </Link>
+                <Reveal variant="wipe" delay={index * 120}>
+                  <Link href="/services/security" className="v4-detail-card">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">{detailIcons[index]}</svg>
+                    <span className="v4-detail-title">{item.title}</span>
+                    <span className="v4-detail-desc">{item.desc}</span>
+                    <span className="v4-detail-more">자세히 보기 →</span>
+                  </Link>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -215,7 +217,26 @@ const homeStyles = `
     transition: opacity 700ms ease-out var(--v4-delay, 0ms), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--v4-delay, 0ms);
   }
   [data-home-v4] .v4-reveal.is-shown { opacity: 1; transform: none; }
-  [data-home-v4] .v4-core > li > .v4-reveal { height: 100%; }
+  [data-home-v4] .v4-core > li > .v4-reveal,
+  [data-home-v4] .v4-detail > li > .v4-reveal { height: 100%; }
+
+  /* 제공 서비스: 면이 걷히며 나타나고, 아이콘은 회전하며 자리를 잡음 */
+  /* clip-path는 자식에 건다. 감지 요소(래퍼)에 걸면 IntersectionObserver가 못 보기 때문 */
+  [data-home-v4] .v4-reveal.v4-wipe { opacity: 1; transform: none; }
+  [data-home-v4] .v4-reveal.v4-wipe > * {
+    clip-path: inset(100% -20px -20px -20px);
+    transition: clip-path 900ms cubic-bezier(0.7, 0, 0.2, 1) var(--v4-delay, 0ms);
+  }
+  [data-home-v4] .v4-reveal.v4-wipe.is-shown > * { clip-path: inset(-20px -20px -20px -20px); }
+  [data-home-v4] .v4-wipe svg {
+    transform: rotate(-120deg) scale(0.3);
+    transition: transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--v4-delay, 0ms) + 350ms);
+  }
+  [data-home-v4] .v4-wipe.is-shown svg { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-home-v4] .v4-reveal.v4-wipe > *,
+    [data-home-v4] .v4-wipe svg { clip-path: none; transform: none; transition: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     [data-home-v4] .v4-reveal { opacity: 1; transform: none; transition: none; }
   }
