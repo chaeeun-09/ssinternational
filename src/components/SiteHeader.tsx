@@ -1,13 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { NAV } from "@/lib/nav";
 import { company } from "@/lib/publicContent";
 
 export default function SiteHeader() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // 메인에서는 맨 위일 때 투명 바(흰 글씨), 스크롤하면 흰 바로 바뀜. 다른 페이지는 처음부터 흰 바.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = !isHome || scrolled || open;
+  const className = ["site-header", isHome ? "site-header--home" : "", solid ? "site-header--solid" : ""]
+    .filter(Boolean)
+    .join(" ");
 
   const close = () => {
     setOpen(false);
@@ -15,7 +32,7 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className="site-header">
+    <header className={className}>
       <div className="site-header__inner">
         <Link href="/" className="site-header__logo" onClick={close}>
           주식회사 에스에스인터내셔널
