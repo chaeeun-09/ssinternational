@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { businessOverview, company, history, projectGroups } from "@/lib/publicContent";
+import { businessOverview, company, history } from "@/lib/publicContent";
 import Reveal from "@/components/home/Reveal";
 
 export const metadata = { title: "경호·경비 전문기업" };
@@ -40,11 +40,8 @@ const detailServices = [
   { title: "병원·시설 경비", desc: "병원과 주요 시설의 출입과 보안을 관리합니다." },
 ] as const;
 
-const securityProjects = projectGroups[0].names.slice(0, 4);
-
-const careerItems = history
-  .flatMap(({ items }) => items as readonly (readonly [string, string])[])
-  .slice(0, 4);
+// 연혁: 최신이 위로 오도록 그룹을 펼친 목록
+const timelineItems = history.flatMap(({ items }) => items as readonly (readonly [string, string])[]);
 
 const detailIcons = [
   <path key="shield" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />,
@@ -137,30 +134,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 신뢰 정보: 실적과 연혁 */}
-      <section className="v4-section" aria-labelledby="trust-title">
-        <div className="v4-wrap v4-trust">
-          <div>
-            <h2 id="trust-title">주요 실적</h2>
-            <ul className="v4-list">
-              {securityProjects.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-            <Link href="/projects" className="v4-text-link">전체 실적 보기 →</Link>
-          </div>
-          <div>
-            <h3 className="v4-sub-title">회사 연혁</h3>
-            <ul className="v4-list">
-              {careerItems.map(([date, text]) => (
-                <li key={`${date}-${text}`}>
-                  <span>{date}</span>
-                  {text}
-                </li>
-              ))}
-            </ul>
+      {/* 회사 연혁: 세로선이 그려지며 항목이 하나씩 나타남 */}
+      <section className="v4-section" aria-labelledby="history-title">
+        <div className="v4-wrap v4-history">
+          <header className="v4-heading">
+            <h2 id="history-title">회사 연혁</h2>
             <p className="v4-license">경비업 허가번호 · 사업자등록번호 [확인필요]</p>
-          </div>
+          </header>
+          <Reveal variant="draw">
+            <div className="v4-timeline-wrap">
+              <span className="v4-timeline-line" aria-hidden="true" />
+              <ol className="v4-timeline">
+                {timelineItems.map(([date, text], index) => (
+                  <li key={`${date}-${text}`}>
+                    <Reveal delay={300 + index * 200}>
+                      <div className="v4-tl-row">
+                        <time dateTime={date.replace(/\s*~.*/, "")}>{date}</time>
+                        <span className="v4-tl-dot" aria-hidden="true" />
+                        <p>{text}</p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -288,13 +286,70 @@ const homeStyles = `
   [data-home-v4] .v4-detail-desc { color: var(--v4-muted); font-size: 0.9375rem; word-break: keep-all; }
   [data-home-v4] .v4-detail-more { margin-top: auto; color: var(--v4-accent); font-size: 0.9375rem; font-weight: 600; }
 
-  [data-home-v4] .v4-trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-  [data-home-v4] .v4-trust h2 { margin-bottom: 20px; }
-  [data-home-v4] .v4-sub-title { margin-bottom: 20px; font-size: 1.25rem; font-weight: 700; }
-  [data-home-v4] .v4-list li { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--v4-line); word-break: keep-all; }
-  [data-home-v4] .v4-list span { flex: 0 0 auto; color: #64748b; font-size: 0.875rem; }
-  [data-home-v4] .v4-text-link { display: inline-block; margin-top: 20px; color: var(--v4-accent); font-weight: 600; text-decoration: none; }
-  [data-home-v4] .v4-license { margin-top: 20px; color: var(--v4-muted); font-size: 0.9375rem; }
+  /* 회사 연혁 타임라인: 세로선이 위에서 아래로 그려지고, 항목이 순서대로 나타남 */
+  [data-home-v4] .v4-history { max-width: 860px; }
+  [data-home-v4] .v4-license { margin-top: 12px; color: var(--v4-muted); font-size: 0.9375rem; }
+  [data-home-v4] .v4-timeline-wrap { position: relative; }
+  [data-home-v4] .v4-timeline-line {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: calc(160px + 14px - 1px);
+    width: 2px;
+    background: var(--v4-accent);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  [data-home-v4] .v4-timeline { position: relative; padding: 0; margin: 0; list-style: none; }
+  [data-home-v4] .v4-timeline li + li { margin-top: 4px; }
+  [data-home-v4] .v4-tl-row {
+    display: grid;
+    grid-template-columns: 160px 28px minmax(0, 1fr);
+    align-items: start;
+    padding-block: 14px;
+  }
+  [data-home-v4] .v4-tl-row time { color: var(--v4-accent); font-weight: 700; font-size: 0.9375rem; }
+  [data-home-v4] .v4-tl-row p { font-size: 1rem; word-break: keep-all; }
+  [data-home-v4] .v4-tl-dot {
+    justify-self: center;
+    width: 12px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--v4-accent);
+    box-sizing: border-box;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-home-v4] .v4-draw .v4-timeline-line { transition: transform 1800ms cubic-bezier(0.6, 0, 0.2, 1); }
+    [data-home-v4] .v4-draw.is-shown .v4-timeline-line { transform: scaleY(1); }
+    [data-home-v4] .v4-tl-dot { transform: scale(0.2); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--v4-delay, 0ms); }
+    [data-home-v4] .v4-reveal.is-shown .v4-tl-dot { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-home-v4] .v4-timeline-line { transform: scaleY(1); }
+  }
+  @media (max-width: 720px) {
+    [data-home-v4] .v4-tl-row { grid-template-columns: 96px 22px minmax(0, 1fr); }
+    [data-home-v4] .v4-timeline-line { left: calc(96px + 11px - 1px); }
+  }
+
+  /* 호버: 카드는 떠오르고 사진은 살짝 확대, 제공 서비스는 색이 채워짐 */
+  @media (hover: hover) and (pointer: fine) {
+    [data-home-v4] .v4-core-card { transition: box-shadow 250ms ease-out, transform 250ms ease-out; }
+    [data-home-v4] .v4-core-card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgb(15 27 61 / 0.16); }
+    [data-home-v4] .v4-core-photo img { transition: transform 600ms ease-out; }
+    [data-home-v4] .v4-core-card:hover .v4-core-photo img { transform: scale(1.06); }
+    [data-home-v4] .v4-core-no { transition: background-color 250ms ease-out, transform 250ms ease-out; }
+    [data-home-v4] .v4-core-card:hover .v4-core-no { background: #0f1b3d; transform: scale(1.1); }
+
+    [data-home-v4] .v4-detail-card { transition: background-color 300ms ease-out, color 300ms ease-out, box-shadow 300ms ease-out, transform 300ms ease-out; }
+    [data-home-v4] .v4-detail-card svg { transition: stroke 300ms ease-out, transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    [data-home-v4] .v4-detail-card:hover { background: var(--v4-accent); color: #ffffff; transform: translateY(-6px); box-shadow: 0 18px 36px rgb(31 91 214 / 0.28); }
+    [data-home-v4] .v4-detail-card:hover svg { stroke: #ffffff; transform: rotate(-8deg) scale(1.08); }
+    [data-home-v4] .v4-detail-card:hover .v4-detail-desc { color: rgb(255 255 255 / 0.88); }
+    [data-home-v4] .v4-detail-card:hover .v4-detail-more { color: #ffffff; }
+  }
 
   [data-home-v4] .v4-cta { background: var(--v4-navy); color: #ffffff; padding-block: clamp(2.75rem, 5vw, 3.75rem); }
   [data-home-v4] .v4-cta-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
