@@ -57,14 +57,6 @@ export default function Home() {
     <main data-home-v4>
       <style>{homeStyles}</style>
 
-      {/* 상단 정보 바 */}
-      <div className="v4-topbar">
-        <div className="v4-wrap v4-topbar-inner">
-          <a href={company.phoneHref}>대표전화 {company.phone}</a>
-          <span className="v4-topbar-hours">상담 시간 [확인필요]</span>
-        </div>
-      </div>
-
       {/* 히어로 */}
       <section className="v4-hero" aria-labelledby="home-title">
         <div className="v4-hero-media">
@@ -198,10 +190,6 @@ const homeStyles = `
   [data-home-v4] ul { padding: 0; list-style: none; }
   [data-home-v4] .v4-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
 
-  [data-home-v4] .v4-topbar { padding-top: var(--site-header-height, 72px); background: var(--v4-navy); color: #e2e8f0; font-size: 0.875rem; }
-  [data-home-v4] .v4-topbar-inner { display: flex; justify-content: space-between; gap: 16px; min-height: 40px; align-items: center; }
-  [data-home-v4] .v4-topbar a { color: inherit; }
-
   [data-home-v4] .v4-hero { position: relative; min-height: 80vh; display: flex; align-items: center; color: #ffffff; overflow: hidden; }
   [data-home-v4] .v4-hero-media { position: absolute; inset: 0; }
   [data-home-v4] .v4-hero-media img { object-fit: cover; }
@@ -264,6 +252,5 @@ const homeStyles = `
     [data-home-v4] .v4-core,
     [data-home-v4] .v4-trust,
     [data-home-v4] .v4-detail { grid-template-columns: minmax(0, 1fr); }
-    [data-home-v4] .v4-topbar-hours { display: none; }
   }
 `;
