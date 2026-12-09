@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { businessOverview, company, history, projectGroups } from "@/lib/publicContent";
+import Reveal from "@/components/home/Reveal";
 
 export const metadata = { title: "경호·경비 전문기업" };
 
@@ -82,13 +83,16 @@ export default function Home() {
       {/* 회사 소개 + 핵심 서비스 3개 */}
       <section id="intro" className="v4-section" aria-labelledby="intro-title">
         <div className="v4-wrap">
-          <header className="v4-heading">
-            <h2 id="intro-title">회사 소개</h2>
-            <p>{company.description}. 현장에 맞는 인력 배치와 관리 체계로 고객의 안전을 지킵니다.</p>
-          </header>
+          <Reveal>
+            <header className="v4-heading">
+              <h2 id="intro-title">회사 소개</h2>
+              <p>{company.description}. 현장에 맞는 인력 배치와 관리 체계로 고객의 안전을 지킵니다.</p>
+            </header>
+          </Reveal>
           <ul className="v4-core">
-            {coreServices.map((item) => (
+            {coreServices.map((item, index) => (
               <li key={item.no}>
+                <Reveal delay={150 + index * 150}>
                 <Link href={item.href} className="v4-core-card">
                   <span className="v4-core-photo">
                     <Image
@@ -102,6 +106,7 @@ export default function Home() {
                   <span className="v4-core-title">{item.title}</span>
                   <span className="v4-core-desc">{item.desc}</span>
                 </Link>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -203,6 +208,16 @@ const homeStyles = `
     [data-home-v4] .v4-hero-copy > :nth-child(2) { animation-delay: 120ms; }
     [data-home-v4] .v4-hero-copy > :nth-child(3) { animation-delay: 240ms; }
     [data-home-v4] .v4-hero-copy > :nth-child(4) { animation-delay: 360ms; }
+  }
+  [data-home-v4] .v4-reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 700ms ease-out var(--v4-delay, 0ms), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--v4-delay, 0ms);
+  }
+  [data-home-v4] .v4-reveal.is-shown { opacity: 1; transform: none; }
+  [data-home-v4] .v4-core > li > .v4-reveal { height: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-home-v4] .v4-reveal { opacity: 1; transform: none; transition: none; }
   }
   @keyframes v4-scroll-bob {
     0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.6; }
