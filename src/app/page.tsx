@@ -5,6 +5,8 @@ import Reveal from "@/components/home/Reveal";
 export const metadata = { title: "경호·경비 전문기업" };
 
 const heroPhoto = businessOverview.security.photo;
+// 배포 하위 경로(예: /ssinternational)를 이미지 경로 앞에 붙임. 로컬에서는 빈 문자열
+const siteBase = process.env.NEXT_PUBLIC_SITE_BASE ?? "";
 
 // 번호 카드 3개 (핵심 서비스)
 const coreServices = [
@@ -12,21 +14,21 @@ const coreServices = [
     no: "01",
     title: "경호·경비·보안",
     href: "/services/security",
-    photo: { src: `/company/business/${businessOverview.security.photo.file}.jpg`, alt: businessOverview.security.photo.alt },
+    photo: { src: `${siteBase}/company/business/${businessOverview.security.photo.file}.jpg`, alt: businessOverview.security.photo.alt },
     desc: businessOverview.security.description,
   },
   {
     no: "02",
     title: "기계경비",
     href: "/services/security",
-    photo: { src: "/company/fields/139945233.jpg", alt: "기둥에 설치된 실외 CCTV 두 대" },
+    photo: { src: `${siteBase}/company/fields/139945233.jpg`, alt: "기둥에 설치된 실외 CCTV 두 대" },
     desc: "CCTV관제, 감지기 등 기계경비 시스템으로 현장 상황을 살핍니다.",
   },
   {
     no: "03",
     title: "인력경비",
     href: "/services/security",
-    photo: { src: "/company/fields/930552948.jpg", alt: "경비 근무복을 입은 사람의 뒷모습" },
+    photo: { src: `${siteBase}/company/fields/930552948.jpg`, alt: "경비 근무복을 입은 사람의 뒷모습" },
     desc: "출입통제, 신변보호 등 현장에 맞는 인력을 배치합니다.",
   },
 ] as const;
@@ -57,7 +59,7 @@ export default function Home() {
       {/* 히어로 */}
       <section className="v4-hero" aria-labelledby="home-title">
         <div className="v4-hero-media">
-          <Image src={`/company/business/${heroPhoto.file}.jpg`} alt="" fill preload sizes="100vw" />
+          <Image src={`${siteBase}/company/business/${heroPhoto.file}.jpg`} alt="" fill preload sizes="100vw" />
         </div>
         <div className="v4-wrap v4-hero-copy">
           <p className="v4-eyebrow">경호 · 경비 전문기업</p>
