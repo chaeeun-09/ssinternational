@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { businessOverview, company, history } from "@/lib/publicContent";
 import Reveal from "@/components/home/Reveal";
 
@@ -67,8 +66,8 @@ export default function Home() {
             {company.name}은 경호·경비, 신변보호, 기계경비 서비스를 제공합니다. 현장에 맞는 인력과 장비로 안전을 책임집니다.
           </p>
           <div className="v4-actions">
-            <Link href="/quote" className="v4-btn v4-btn-solid">상담 문의하기</Link>
-            <a href={company.phoneHref} className="v4-btn v4-btn-line">전화 상담 {company.phone}</a>
+            <a href={company.phoneHref} className="v4-btn v4-btn-solid">전화 상담 {company.phone}</a>
+            <a href="#intro" className="v4-btn v4-btn-line">회사 소개 보기</a>
           </div>
         </div>
         <a href="#intro" className="v4-scroll-cue" aria-label="아래로 스크롤해 회사 소개 보기">
@@ -90,7 +89,7 @@ export default function Home() {
             {coreServices.map((item, index) => (
               <li key={item.no}>
                 <Reveal delay={150 + index * 150}>
-                <Link href={item.href} className="v4-core-card">
+                <div className="v4-core-card">
                   <span className="v4-core-photo">
                     <Image
                       src={item.photo.src}
@@ -102,7 +101,7 @@ export default function Home() {
                   <span className="v4-core-no">{item.no}</span>
                   <span className="v4-core-title">{item.title}</span>
                   <span className="v4-core-desc">{item.desc}</span>
-                </Link>
+                </div>
                 </Reveal>
               </li>
             ))}
@@ -121,12 +120,11 @@ export default function Home() {
             {detailServices.map((item, index) => (
               <li key={item.title}>
                 <Reveal variant="wipe" delay={index * 120}>
-                  <Link href="/services/security" className="v4-detail-card">
+                  <div className="v4-detail-card">
                     <svg viewBox="0 0 24 24" aria-hidden="true">{detailIcons[index]}</svg>
                     <span className="v4-detail-title">{item.title}</span>
                     <span className="v4-detail-desc">{item.desc}</span>
-                    <span className="v4-detail-more">자세히 보기 →</span>
-                  </Link>
+                  </div>
                 </Reveal>
               </li>
             ))}
@@ -167,11 +165,10 @@ export default function Home() {
         <div className="v4-wrap v4-cta-inner">
           <div>
             <h2 id="cta-title">경호가 필요하신가요?</h2>
-            <p>현장을 확인하고 견적을 안내해 드립니다. 주소: {company.address}</p>
+            <p>전화로 현장 상황을 알려 주시면 안내해 드립니다. 주소: {company.address}</p>
           </div>
           <div className="v4-actions">
-            <Link href="/quote" className="v4-btn v4-btn-solid">견적 문의하기</Link>
-            <a href={company.phoneHref} className="v4-btn v4-btn-line">{company.phone}</a>
+            <a href={company.phoneHref} className="v4-btn v4-btn-solid">전화 상담 {company.phone}</a>
           </div>
         </div>
       </section>
@@ -209,34 +206,28 @@ const homeStyles = `
     [data-home-v4] .v4-hero-copy > :nth-child(3) { animation-delay: 240ms; }
     [data-home-v4] .v4-hero-copy > :nth-child(4) { animation-delay: 360ms; }
   }
+  /* 기본 상태는 보임. 자바스크립트가 마운트되면 Reveal이 is-armed(숨김)를 붙이고, 화면에 들어오면 is-shown으로 바꿈 */
   [data-home-v4] .v4-reveal {
-    opacity: 0;
-    transform: translateY(32px);
     transition: opacity 700ms ease-out var(--v4-delay, 0ms), transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--v4-delay, 0ms);
   }
+  [data-home-v4] .v4-reveal.is-armed { opacity: 0; transform: translateY(32px); }
   [data-home-v4] .v4-reveal.is-shown { opacity: 1; transform: none; }
   [data-home-v4] .v4-core > li > .v4-reveal,
   [data-home-v4] .v4-detail > li > .v4-reveal { height: 100%; }
 
   /* 제공 서비스: 면이 걷히며 나타나고, 아이콘은 회전하며 자리를 잡음 */
   /* clip-path는 자식에 건다. 감지 요소(래퍼)에 걸면 IntersectionObserver가 못 보기 때문 */
-  [data-home-v4] .v4-reveal.v4-wipe { opacity: 1; transform: none; }
   [data-home-v4] .v4-reveal.v4-wipe > * {
-    clip-path: inset(100% -20px -20px -20px);
     transition: clip-path 900ms cubic-bezier(0.7, 0, 0.2, 1) var(--v4-delay, 0ms);
   }
+  [data-home-v4] .v4-reveal.v4-wipe.is-armed > * { clip-path: inset(100% -20px -20px -20px); }
   [data-home-v4] .v4-reveal.v4-wipe.is-shown > * { clip-path: inset(-20px -20px -20px -20px); }
   [data-home-v4] .v4-wipe svg {
-    transform: rotate(-120deg) scale(0.3);
     transition: transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--v4-delay, 0ms) + 350ms);
   }
-  [data-home-v4] .v4-wipe.is-shown svg { transform: none; }
+  [data-home-v4] .v4-wipe.is-armed svg { transform: rotate(-120deg) scale(0.3); }
   @media (prefers-reduced-motion: reduce) {
-    [data-home-v4] .v4-reveal.v4-wipe > *,
-    [data-home-v4] .v4-wipe svg { clip-path: none; transform: none; transition: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [data-home-v4] .v4-reveal { opacity: 1; transform: none; transition: none; }
+    [data-home-v4] .v4-reveal, [data-home-v4] .v4-reveal > *, [data-home-v4] .v4-wipe svg { transition: none; }
   }
   @keyframes v4-scroll-bob {
     0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.6; }
@@ -297,7 +288,7 @@ const homeStyles = `
     left: calc(160px + 14px - 1px);
     width: 2px;
     background: var(--v4-accent);
-    transform: scaleY(0);
+    transform: scaleY(1);
     transform-origin: top;
   }
   [data-home-v4] .v4-timeline { position: relative; padding: 0; margin: 0; list-style: none; }
@@ -322,9 +313,9 @@ const homeStyles = `
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-home-v4] .v4-draw .v4-timeline-line { transition: transform 1800ms cubic-bezier(0.6, 0, 0.2, 1); }
-    [data-home-v4] .v4-draw.is-shown .v4-timeline-line { transform: scaleY(1); }
-    [data-home-v4] .v4-tl-dot { transform: scale(0.2); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--v4-delay, 0ms); }
-    [data-home-v4] .v4-reveal.is-shown .v4-tl-dot { transform: scale(1); }
+    [data-home-v4] .v4-draw.is-armed .v4-timeline-line { transform: scaleY(0); }
+    [data-home-v4] .v4-tl-dot { transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--v4-delay, 0ms); }
+    [data-home-v4] .v4-reveal.is-armed .v4-tl-dot { transform: scale(0.2); }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-home-v4] .v4-timeline-line { transform: scaleY(1); }
