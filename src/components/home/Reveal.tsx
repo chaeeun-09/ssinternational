@@ -4,7 +4,16 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 // 화면에 들어오면 아래에서 위로 한 번 올라오는 래퍼. delay(ms)로 순서를 줄 수 있음.
 // 자바스크립트가 아직 없거나 "동작 줄이기" 설정이면 바로 보인다 (CSS에서 처리).
-export default function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+// variant "wipe": 아래에서 위로 면이 걷히며 나타남 (rise와 다른 움직임)
+export default function Reveal({
+  children,
+  delay = 0,
+  variant = "rise",
+}: {
+  children: ReactNode;
+  delay?: number;
+  variant?: "rise" | "wipe";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -31,7 +40,7 @@ export default function Reveal({ children, delay = 0 }: { children: ReactNode; d
   return (
     <div
       ref={ref}
-      className={shown ? "v4-reveal is-shown" : "v4-reveal"}
+      className={["v4-reveal", variant === "wipe" ? "v4-wipe" : "", shown ? "is-shown" : ""].filter(Boolean).join(" ")}
       style={{ "--v4-delay": `${delay}ms` } as CSSProperties}
     >
       {children}
