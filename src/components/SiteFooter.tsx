@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { company } from "@/lib/publicContent";
+
+// 정책 링크는 nav.ts에 의존하지 않도록 여기에 둠
 const FOOTER_NAV = [
   { href: "/privacy", label: "개인정보처리방침" },
   { href: "/terms", label: "이용약관" },
   { href: "/sitemap", label: "사이트맵" },
 ] as const;
-import { company } from "@/lib/publicContent";
 
 const siteLinks = [
   { title: "회사소개", links: [
@@ -18,7 +20,6 @@ const siteLinks = [
     { href: "/services/subcontract", label: "도급현황" },
   ] },
   { title: "고객센터", links: [
-    { href: "/quote", label: "견적 문의하기" },
     { href: "/projects", label: "주요실적" },
     { href: "/support/notice", label: "공지사항" },
     { href: "/support/faq", label: "FAQ" },
