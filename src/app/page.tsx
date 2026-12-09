@@ -73,10 +73,14 @@ export default function Home() {
             <a href={company.phoneHref} className="v4-btn v4-btn-line">전화 상담 {company.phone}</a>
           </div>
         </div>
+        <a href="#intro" className="v4-scroll-cue" aria-label="아래로 스크롤해 회사 소개 보기">
+          <span>SCROLL</span>
+          <span className="v4-scroll-arrow" aria-hidden="true" />
+        </a>
       </section>
 
       {/* 회사 소개 + 핵심 서비스 3개 */}
-      <section className="v4-section" aria-labelledby="intro-title">
+      <section id="intro" className="v4-section" aria-labelledby="intro-title">
         <div className="v4-wrap">
           <header className="v4-heading">
             <h2 id="intro-title">회사 소개</h2>
@@ -190,7 +194,24 @@ const homeStyles = `
   [data-home-v4] ul { padding: 0; list-style: none; }
   [data-home-v4] .v4-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
 
-  [data-home-v4] .v4-hero { position: relative; min-height: 80vh; display: flex; align-items: center; color: #ffffff; overflow: hidden; }
+  [data-home-v4] .v4-hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; color: #ffffff; overflow: hidden; }
+  [data-home-v4] .v4-scroll-cue { position: absolute; left: 50%; bottom: 32px; z-index: 1; display: grid; justify-items: center; gap: 10px; color: #ffffff; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-decoration: none; transform: translateX(-50%); }
+  [data-home-v4] .v4-scroll-arrow { width: 14px; height: 14px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-home-v4] .v4-scroll-arrow { animation: v4-scroll-bob 1.6s ease-in-out infinite; }
+    [data-home-v4] .v4-hero-copy > * { animation: v4-rise 700ms ease-out both; }
+    [data-home-v4] .v4-hero-copy > :nth-child(2) { animation-delay: 120ms; }
+    [data-home-v4] .v4-hero-copy > :nth-child(3) { animation-delay: 240ms; }
+    [data-home-v4] .v4-hero-copy > :nth-child(4) { animation-delay: 360ms; }
+  }
+  @keyframes v4-scroll-bob {
+    0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.6; }
+    50% { transform: translateY(6px) rotate(45deg); opacity: 1; }
+  }
+  @keyframes v4-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   [data-home-v4] .v4-hero-media { position: absolute; inset: 0; }
   [data-home-v4] .v4-hero-media img { object-fit: cover; }
   [data-home-v4] .v4-hero-media::after { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(15 27 61 / 0.9), rgb(15 27 61 / 0.45)); content: ""; }
