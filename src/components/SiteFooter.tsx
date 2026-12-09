@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { FOOTER_NAV } from "@/lib/nav";
+const FOOTER_NAV = [
+  { href: "/privacy", label: "개인정보처리방침" },
+  { href: "/terms", label: "이용약관" },
+  { href: "/sitemap", label: "사이트맵" },
+] as const;
 import { company } from "@/lib/publicContent";
 
 const siteLinks = [
