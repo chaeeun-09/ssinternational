@@ -26,8 +26,6 @@ const siteLinks = [
   ] },
 ] as const;
 
-const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(company.address)}`;
-
 export default function SiteFooter() {
   return (
     <footer data-ssi-footer>
@@ -57,16 +55,6 @@ export default function SiteFooter() {
           ))}
         </div>
 
-        <div className="ssi-footer-location">
-          <div>
-            <p className="ssi-footer-title">오시는 길</p>
-            <p>{company.address}</p>
-          </div>
-          <div className="ssi-footer-actions">
-            <Link href="/about/location" className="ssi-footer-btn ssi-footer-btn-solid">오시는 길 보기</Link>
-            <a href={naverMapUrl} className="ssi-footer-btn" target="_blank" rel="noreferrer">네이버 지도 열기 ↗</a>
-          </div>
-        </div>
 
         <div className="ssi-footer-bottom">
           <nav aria-label="하단 정책 메뉴">
