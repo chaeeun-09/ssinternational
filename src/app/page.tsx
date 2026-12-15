@@ -342,7 +342,7 @@ const drStyles = `
 .dr-works-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 48px; margin-bottom: clamp(28px, 4.5vh, 48px); }
 .dr-works-head h2 { margin: 0; font-size: clamp(28px, min(3.2vw, 5vh), 42px); line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; }
 /* 실적 전체 보기: 버튼 대신 제목 옆 밑줄 링크 */
-.dr-works-all { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.5); font-size: 17px; font-weight: 700; color: #fff; text-decoration: none; transition: border-color 0.3s ease; }
+.dr-works-all { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.28); font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.6); text-decoration: none; transition: color 0.3s ease, border-color 0.3s ease; }
 .dr-works-all span { transition: transform 0.3s ease; }
 .dr-works-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .dr-works-list li { display: flex; }
@@ -424,7 +424,7 @@ const drStyles = `
 
 /* ---- 호버 (마우스가 있는 기기만) ---- */
 @media (hover: hover) {
-  .dr-works-all:hover { border-color: #fff; }
+  .dr-works-all:hover { color: #fff; border-color: #fff; }
   .dr-works-all:hover span { transform: translateX(6px); }
   .dr-btn:hover { transform: translateY(-2px); }
   .dr-btn-navy:hover { background: #002a78; }
