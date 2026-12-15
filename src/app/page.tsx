@@ -27,14 +27,18 @@ const fields = serviceFields.map((f, i) => ({
   desc: f.description.replace(/^\[|\]$/g, "").trim(),
 }));
 
-// 5. 실적 목록 (대륜 실제 사례 자리)
-const projectPicks = [
-  { name: projectGroups[0].names[0], tag: "시설경비" },
-  { name: projectGroups[0].names[2], tag: "재개발 총회" },
-  { name: projectGroups[2].names[0], tag: "행사 안전관리" },
-  { name: projectGroups[2].names[1], tag: "행사 안전관리" },
-  { name: projectGroups[1].names[1], tag: "위생관리" },
-];
+// 주요 실적: 분야별 묶음 (숫자는 실적 목록에서 센 값)
+const workTitles: Record<string, string> = { security: "재개발·경호", cleaning: "위생관리", events: "행사 안전관리" };
+const works = projectGroups.map((g) => ({
+  id: g.id,
+  title: workTitles[g.id] ?? g.label.replace(/^\[|\]$/g, ""),
+  count: g.names.length,
+  shown: g.names.slice(0, 5),
+  more: g.names.length - 5,
+}));
+const workTotal = works.reduce((sum, w) => sum + w.count, 0);
+// 흐르는 띠에 쓰는 전체 현장 이름
+const workNames = projectGroups.flatMap((g) => [...g.names]);
 
 // 7. 원형 카드 (대륜 상황별 원형 자리)
 const situations = [
@@ -177,31 +181,53 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. 색 면: 왼쪽 제목, 오른쪽 실적 목록 카드 */}
-      <section className="dr-split" aria-labelledby="project-title">
-        <div className="dr-wrap dr-split-inner">
-          <div className="dr-split-copy" data-reveal>
+      {/* 주요 실적: 분야별 큰 숫자 카드 + 전체 현장 이름이 흐르는 띠 */}
+      <section className="dr-works" aria-labelledby="project-title">
+        <div className="dr-wrap">
+          <header className="dr-works-head" data-reveal>
             <h2 id="project-title">
               <span className="dr-light">직접 맡아 온</span>
               <br />
               주요 실적
             </h2>
-            <p>재개발 현장, 지역 축제, 병원과 문화시설까지 맡아 왔습니다.</p>
-            <Link href="/projects" className="dr-btn dr-btn-white">실적 전체 보기</Link>
-          </div>
-          <ul className="dr-list">
-            {projectPicks.map((p, i) => (
-              <li key={p.name} data-reveal style={delay(i)}>
-                <Link href="/projects" className="dr-list-card">
-                  <span>
-                    <span className="dr-list-tag">{p.tag}</span>
-                    <span className="dr-list-name">{p.name}</span>
+            <div className="dr-works-side">
+              <p>재개발 현장부터 지역 축제, 병원과 모델하우스까지 {workTotal}곳을 맡아 왔습니다.</p>
+              <Link href="/projects" className="dr-btn dr-btn-white">실적 전체 보기</Link>
+            </div>
+          </header>
+          <ul className="dr-works-list">
+            {works.map((w, i) => (
+              <li key={w.id} data-reveal style={delay(i)}>
+                <Link href="/projects" className="dr-work">
+                  <span className="dr-work-top">
+                    <span className="dr-work-title">{w.title}</span>
+                    <span className="dr-work-arrow" aria-hidden="true">↗</span>
                   </span>
-                  <span className="dr-arrow" aria-hidden="true">→</span>
+                  <span className="dr-work-count">
+                    {String(w.count).padStart(2, "0")}
+                    <small>곳</small>
+                  </span>
+                  <span className="dr-work-names">
+                    {w.shown.map((n) => (
+                      <span key={n}>{n}</span>
+                    ))}
+                    {w.more > 0 && <span className="dr-work-more">외 {w.more}곳</span>}
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
+        </div>
+        <div className="dr-marquee" aria-hidden="true">
+          <div className="dr-marquee-track">
+            {[0, 1].map((copy) => (
+              <span key={copy} className="dr-marquee-row">
+                {workNames.map((n) => (
+                  <span key={`${copy}-${n}`}>{n}</span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -280,7 +306,7 @@ const drStyles = `
 .dr-section-tight { padding: 64px 0 110px; }
 .dr-section-gray { background: #f2f2f2; }
 .dr-head { margin-bottom: 48px; }
-.dr-head h2, .dr-band h2, .dr-split h2, .dr-contact h2 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
+.dr-head h2, .dr-band h2, .dr-contact h2 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
 .dr-head p { margin: 14px 0 0; font-size: 16px; color: #8e8e8e; }
 .dr-head-center { text-align: center; }
 
@@ -318,16 +344,31 @@ const drStyles = `
 .dr-grid li:nth-child(3n) .dr-grid-no { background: #111; }
 .dr-grid li:nth-child(3n + 1) .dr-grid-no { background: #6f7f99; }
 
-/* 5. 색 면 + 목록 카드 */
-.dr-split { background: #0b2350; color: #fff; padding: 100px 0; }
-.dr-split-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
-.dr-split-copy p { margin: 16px 0 32px; font-size: 16px; color: rgba(255, 255, 255, 0.75); }
-.dr-list { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-.dr-list-card { transition: background-color 0.25s ease, transform 0.25s ease; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; color: #111; padding: 22px 24px; text-decoration: none; }
-.dr-list-card > span:first-child { display: flex; flex-direction: column; gap: 6px; }
-.dr-list-tag { font-size: 13px; color: #8e8e8e; }
-.dr-list-name { font-size: 18px; font-weight: 700; }
-.dr-arrow { transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #c9d3e3; color: #0b2350; font-size: 18px; transition: transform 0.2s ease; }
+/* 주요 실적 */
+.dr-works { background: #0b2350; color: #fff; padding: 110px 0 0; overflow: hidden; }
+.dr-works-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 48px; margin-bottom: 56px; }
+.dr-works-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; }
+.dr-works-side { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 420px; }
+.dr-works-side p { margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.75); }
+.dr-works-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.dr-works-list li { display: flex; }
+.dr-work { display: flex; flex-direction: column; width: 100%; padding: 32px 32px 36px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.04); color: #fff; text-decoration: none; transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
+.dr-work-top { display: flex; justify-content: space-between; align-items: center; }
+.dr-work-title { font-size: 18px; font-weight: 700; }
+.dr-work-arrow { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid currentColor; border-radius: 50%; font-size: 15px; opacity: 0.6; transition: transform 0.35s ease, opacity 0.35s ease, background-color 0.35s ease, color 0.35s ease; }
+.dr-work-count { margin: 40px 0 28px; font-size: clamp(72px, 8vw, 112px); line-height: 0.9; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.dr-work-count small { margin-left: 6px; font-size: 22px; font-weight: 700; letter-spacing: 0; }
+.dr-work-names { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 15px; color: rgba(255, 255, 255, 0.78); transition: color 0.35s ease, border-color 0.35s ease; }
+.dr-work-more { color: rgba(255, 255, 255, 0.5); font-size: 14px; }
+
+/* 전체 현장 이름이 흐르는 띠 */
+@keyframes dr-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.dr-marquee { margin-top: 88px; padding: 28px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); background: #081a3c; }
+.dr-marquee-track { display: flex; width: max-content; animation: dr-marquee 60s linear infinite; }
+.dr-marquee:hover .dr-marquee-track { animation-play-state: paused; }
+.dr-marquee-row { display: flex; flex: none; }
+.dr-marquee-row span { flex: none; padding: 0 28px; font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, 0.4); white-space: nowrap; }
+.dr-marquee-row span::after { content: "·"; margin-left: 56px; color: #3562f4; }
 
 
 /* 7. 원형 카드 */
@@ -401,8 +442,10 @@ const drStyles = `
   .dr-grid-card:hover { border-color: #0b2350; background: #f6f8fc; transform: translateY(-4px); }
   .dr-grid-card:hover .dr-grid-no { width: 88px; background: #003594; }
 
-  .dr-list-card:hover { background: #eef2f9; transform: translateX(6px); }
-  .dr-list-card:hover .dr-arrow { transform: translateX(4px); background: #003594; color: #fff; }
+  .dr-work:hover { background: #fff; color: #0b2350; border-color: #fff; transform: translateY(-8px); }
+  .dr-work:hover .dr-work-arrow { opacity: 1; transform: rotate(45deg); background: #0b2350; color: #fff; border-color: #0b2350; }
+  .dr-work:hover .dr-work-names { color: #333; border-color: #dfe3ea; }
+  .dr-work:hover .dr-work-more { color: #8e8e8e; }
 
   .dr-circle a:hover { transform: scale(1.05); }
   .dr-circle a:hover .dr-circle-arrow { transform: rotate(45deg); background: #fff; color: #111; }
@@ -424,7 +467,7 @@ const drStyles = `
   .dr-steps { grid-template-columns: repeat(2, 1fr); }
   .dr-grid { grid-template-columns: repeat(2, 1fr); }
   .dr-grid-label { grid-column: 1 / -1; padding: 8px 0 16px; }
-  .dr-split-inner { grid-template-columns: 1fr; }
+  .dr-works-list { grid-template-columns: 1fr; }
   .dr-trust-list { grid-template-columns: repeat(2, 1fr); }
   .dr-circles { flex-direction: column; align-items: center; gap: 16px; }
   .dr-circle { margin: 0; }
@@ -436,6 +479,12 @@ const drStyles = `
   .dr-hero { min-height: calc(100svh - 77px); }
   .dr-hero-copy { padding-top: 56px; padding-bottom: 48px; }
   .dr-steps, .dr-grid, .dr-trust-list { grid-template-columns: 1fr; }
+  .dr-works { padding-top: 72px; }
+  .dr-work { padding: 26px 24px 28px; }
+  .dr-work-count { margin: 28px 0 20px; }
+  .dr-marquee { margin-top: 56px; padding: 20px 0; }
+  .dr-marquee-row span { padding: 0 18px; font-size: 17px; }
+  .dr-marquee-row span::after { margin-left: 36px; }
   .dr-step { aspect-ratio: 4 / 3; }
   .dr-steps li:first-child .dr-step { border-top-left-radius: 56px; }
   .dr-grid-card { min-height: 0; }
