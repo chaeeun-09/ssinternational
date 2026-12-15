@@ -47,15 +47,16 @@ const situations = [
   { no: "03", q: "병원 보안과 미화를\n함께 맡기실 건가요?", href: "/services/cleaning" },
 ];
 
-// 2019년에 가입한 협회 (회사 연혁에서 가져옴). 전체 연혁은 회사소개 > 연혁 페이지에 있음
-const associations = (history.find((g) => g.era === "2019")?.items ?? []).map(([date, text]) => ({
-  date: date.replace("-", "."),
-  name: text.replace(/ 회원사$/, ""),
-}));
-// 경호 장비 사진 4장
-const gear = equipment.security
-  .flatMap((e) => (e.photo ? [{ label: e.label, photo: e.photo }] : []))
-  .slice(0, 4);
+// 2019년에 가입한 협회 수 (회사 연혁에서 가져옴). 전체 연혁은 회사소개 > 연혁 페이지에 있음
+const associationCount = (history.find((g) => g.era === "2019")?.items ?? []).length;
+
+// 신뢰 근거 네 칸: 모두 같은 틀
+const trust = [
+  { label: "경찰청 허가", value: "제318호", note: "광주경찰청 경비업 허가" },
+  { label: "전문 인력", value: "특수부대 출신", note: "다년간 현장 경력을 갖춘 인력" },
+  { label: "보유 장비", value: "차량·무전기", note: equipment.security.slice(0, 4).map((e) => e.label).join(", ") },
+  { label: "협회 회원사", value: `${associationCount}개 협회`, note: "경비·민간경호·건물위생관리" },
+];
 
 export default function Home() {
   return (
@@ -240,40 +241,13 @@ export default function Home() {
             <p>말이 아니라 허가증, 장비, 회원 자격으로 보여 드립니다.</p>
           </header>
           <ul className="dr-trust-list">
-            <li className="dr-trust-card" data-reveal style={delay(0)}>
-              <p className="dr-trust-label">경찰청 허가</p>
-              <p className="dr-trust-big">제318호</p>
-              <p className="dr-trust-text">광주경찰청 경비업 허가를 받은 경비업체입니다.</p>
-            </li>
-            <li className="dr-trust-card" data-reveal style={delay(1)}>
-              <p className="dr-trust-label">전문 인력</p>
-              <p className="dr-trust-big">특수부대 출신</p>
-              <p className="dr-trust-text">다년간 현장 경력을 갖춘 인력이 경호와 경비를 맡습니다.</p>
-            </li>
-            <li className="dr-trust-card" data-reveal style={delay(2)}>
-              <p className="dr-trust-label">직접 보유한 장비</p>
-              <ul className="dr-gear">
-                {gear.map((g) => (
-                  <li key={g.label}>
-                    <span className="dr-gear-photo">
-                      <Image src={src("equipment", g.photo.file)} alt={g.photo.alt} fill loading="eager" sizes="120px" />
-                    </span>
-                    <span>{g.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-            <li className="dr-trust-card" data-reveal style={delay(3)}>
-              <p className="dr-trust-label">협회 회원사</p>
-              <ul className="dr-assoc">
-                {associations.map((a) => (
-                  <li key={a.name}>
-                    <span>{a.date}</span>
-                    {a.name}
-                  </li>
-                ))}
-              </ul>
-            </li>
+            {trust.map((t, i) => (
+              <li key={t.label} className="dr-trust-card" data-reveal style={delay(i)}>
+                <p className="dr-trust-label">{t.label}</p>
+                <p className="dr-trust-big">{t.value}</p>
+                <p className="dr-trust-text">{t.note}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -410,19 +384,13 @@ const drStyles = `
 .dr-trust-head { position: sticky; top: 120px; }
 .dr-trust-head h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
 .dr-trust-head p { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #6b6b6b; }
-.dr-trust-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
-.dr-trust-card { display: flex; flex-direction: column; min-height: 260px; background: #fff; padding: 32px 30px; border-top: 4px solid #0b2350; transition: transform 0.3s ease, box-shadow 0.3s ease; }
-.dr-trust-label { margin: 0 0 auto; font-size: 15px; font-weight: 700; color: #6f7f99; }
-.dr-trust-big { margin: 28px 0 12px; font-size: clamp(32px, 3.2vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #0b2350; }
-.dr-trust-text { margin: 0; font-size: 15px; line-height: 1.6; color: #555; }
-.dr-gear { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; margin: 24px 0 0; padding: 0; }
-.dr-gear li { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #333; text-align: center; }
-.dr-gear-photo { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #f4f5f7; }
-.dr-gear-photo img { object-fit: cover; transition: transform 0.4s ease; }
-.dr-assoc { display: grid; gap: 14px; list-style: none; margin: 24px 0 0; padding: 0; }
-.dr-assoc li { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #e6e6e6; font-size: 17px; font-weight: 700; color: #111; }
-.dr-assoc li:last-child { padding-bottom: 0; border-bottom: 0; }
-.dr-assoc li span { flex: none; font-size: 13px; font-weight: 600; color: #8e8e8e; font-variant-numeric: tabular-nums; }
+.dr-trust-list { display: grid; grid-template-columns: repeat(2, 1fr); list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e3e3e3; }
+.dr-trust-card { display: flex; flex-direction: column; gap: 10px; padding: 40px 36px; transition: background-color 0.3s ease; }
+.dr-trust-card:nth-child(odd) { border-right: 1px solid #e3e3e3; }
+.dr-trust-card:nth-child(-n + 2) { border-bottom: 1px solid #e3e3e3; }
+.dr-trust-label { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: #6f7f99; }
+.dr-trust-big { margin: 0; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; color: #0b2350; }
+.dr-trust-text { margin: 0; font-size: 15px; line-height: 1.6; color: #6b6b6b; }
 
 /* 문의 */
 /* 문의: 어두운 사진 구간과 남색 푸터 사이를 밝은 면으로 끊어 줌 */
@@ -477,8 +445,7 @@ const drStyles = `
   .dr-circle a:hover { transform: scale(1.05); }
   .dr-circle a:hover .dr-circle-arrow { transform: rotate(45deg); background: #fff; color: #111; }
 
-  .dr-trust-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(11, 35, 80, 0.12); }
-  .dr-trust-card:hover .dr-gear-photo img { transform: scale(1.08); }
+  .dr-trust-card:hover { background: #f7f9fc; }
 }
 
 /* 키보드 포커스도 호버와 같은 표시 */
@@ -508,7 +475,9 @@ const drStyles = `
   .dr-hero-copy { padding-top: 56px; padding-bottom: 48px; }
   .dr-steps, .dr-grid, .dr-trust-list { grid-template-columns: 1fr; }
   .dr-trust { padding: 80px 0; }
-  .dr-trust-card { min-height: 0; }
+  .dr-trust-card { padding: 28px 24px; }
+  .dr-trust-card:nth-child(odd) { border-right: 0; }
+  .dr-trust-card:not(:last-child) { border-bottom: 1px solid #e3e3e3; }
   .dr-works { padding-top: 72px; }
   .dr-work { padding: 26px 24px 28px; }
   .dr-work-count { margin: 28px 0 20px; }
