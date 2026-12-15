@@ -385,7 +385,10 @@ const drStyles = `
 .dr-trust-head h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
 .dr-trust-head p { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #6b6b6b; }
 .dr-trust-list { display: grid; grid-template-columns: repeat(2, 1fr); list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e3e3e3; }
-.dr-trust-card { display: flex; flex-direction: column; gap: 10px; padding: 40px 36px; transition: background-color 0.3s ease; }
+.dr-trust-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 40px 36px; }
+/* 호버: 칸이 아래에서부터 남색으로 차오름 */
+.dr-trust-card::before { content: ""; position: absolute; inset: 0; background: #0b2350; transform: scaleY(0); transform-origin: bottom; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.dr-trust-card > * { position: relative; transition: color 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .dr-trust-card:nth-child(odd) { border-right: 1px solid #e3e3e3; }
 .dr-trust-card:nth-child(-n + 2) { border-bottom: 1px solid #e3e3e3; }
 .dr-trust-label { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: #6f7f99; }
@@ -447,7 +450,10 @@ const drStyles = `
   .dr-circle a:hover { transform: scale(1.05); }
   .dr-circle a:hover .dr-circle-arrow { transform: rotate(45deg); background: #fff; color: #111; }
 
-  .dr-trust-card:hover { background: #f7f9fc; }
+  .dr-trust-card:hover::before { transform: scaleY(1); }
+  .dr-trust-card:hover .dr-trust-label { color: rgba(255, 255, 255, 0.6); }
+  .dr-trust-card:hover .dr-trust-big { color: #fff; transform: translateY(-4px); }
+  .dr-trust-card:hover .dr-trust-text { color: rgba(255, 255, 255, 0.75); }
 }
 
 /* 키보드 포커스도 호버와 같은 표시 */
