@@ -267,14 +267,15 @@ const drStyles = `
 .dr-btn:hover { opacity: 0.9; }
 
 /* 1. 첫 화면 */
-.dr-hero { position: relative; min-height: 640px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; overflow: hidden; }
+/* 첫 화면은 화면 높이 전체. 데스크톱은 투명 헤더가 위에 겹침 */
+.dr-hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; overflow: hidden; }
 .dr-hero-bg { object-fit: cover; }
 .dr-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.25) 100%); }
 .dr-hero-copy { position: relative; width: 100%; padding-top: 120px; padding-bottom: 72px; }
 .dr-hero h1 { margin: 0 0 16px; font-size: clamp(32px, 4.2vw, 50px); line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
 .dr-hero-copy p { margin: 0 0 28px; font-size: 17px; color: rgba(255, 255, 255, 0.8); }
-.dr-hero-values { position: relative; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0 auto; border-top: 1px solid rgba(255, 255, 255, 0.25); }
-.dr-hero-values li { display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 24px 0; }
+.dr-hero-values { position: relative; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0 auto; }
+.dr-hero-values li { display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 24px 0; border-top: 1px solid rgba(255, 255, 255, 0.25); }
 .dr-hero-values strong { font-size: 15px; }
 .dr-hero-values span { font-size: 13px; color: rgba(255, 255, 255, 0.65); }
 
@@ -386,7 +387,8 @@ const drStyles = `
 }
 @media (max-width: 640px) {
   .dr-section { padding: 72px 0; }
-  .dr-hero { min-height: 560px; }
+  .dr-hero { min-height: calc(100svh - 77px); }
+  .dr-hero-copy { padding-top: 56px; padding-bottom: 48px; }
   .dr-steps, .dr-grid { grid-template-columns: 1fr; }
   .dr-step { aspect-ratio: 4 / 3; }
   .dr-steps li:first-child .dr-step { border-top-left-radius: 56px; }
