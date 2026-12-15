@@ -82,6 +82,30 @@ export default function Home() {
         </ul>
       </section>
 
+      {/* 상황별 상담: 첫 화면 바로 아래에서 자기 상황을 고르게 함 */}
+      <section className="dr-section dr-section-gray" aria-labelledby="situ-title">
+        <div className="dr-wrap">
+          <header className="dr-head" data-reveal>
+            <h2 id="situ-title">
+              <span className="dr-light">이런 고민이 있다면</span>
+              <br />
+              먼저 상담하세요
+            </h2>
+          </header>
+          <ul className="dr-circles">
+            {situations.map((s, i) => (
+              <li key={s.no} className={`dr-circle dr-circle-${i + 1}`} data-reveal style={delay(i)}>
+                <Link href={s.href}>
+                  <span className="dr-circle-no">{s.no}</span>
+                  <span className="dr-circle-q">{s.q}</span>
+                  <span className="dr-circle-arrow" aria-hidden="true">↗</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* 2. 가운데 제목 + 세로 사진 카드 한 줄 */}
       <section className="dr-section" aria-labelledby="biz-title">
         <div className="dr-wrap">
@@ -201,45 +225,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. 큰 원형 카드 3개 */}
-      <section className="dr-section dr-section-gray" aria-labelledby="situ-title">
-        <div className="dr-wrap">
-          <header className="dr-head" data-reveal>
-            <h2 id="situ-title">
-              <span className="dr-light">이런 고민이 있다면</span>
-              <br />
-              먼저 상담하세요
-            </h2>
-          </header>
-          <ul className="dr-circles">
-            {situations.map((s, i) => (
-              <li key={s.no} className={`dr-circle dr-circle-${i + 1}`} data-reveal style={delay(i)}>
-                <Link href={s.href}>
-                  <span className="dr-circle-no">{s.no}</span>
-                  <span className="dr-circle-q">{s.q}</span>
-                  <span className="dr-circle-arrow" aria-hidden="true">↗</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* 8. 어두운 사진 위 신뢰 카드 3장 */}
       <section className="dr-trust" aria-labelledby="trust-title">
         <Image src={src("fields", "196702098")} alt="" fill loading="eager" sizes="100vw" className="dr-trust-bg" />
         <div className="dr-trust-shade" />
         <div className="dr-wrap dr-trust-inner">
-          <h2 id="trust-title" className="dr-sr">믿고 맡길 수 있는 이유</h2>
+          <header className="dr-trust-head" data-reveal>
+            <h2 id="trust-title">
+              <span className="dr-light">허가와 인력, 장비까지</span>
+              <br />
+              믿고 맡길 수 있는 이유
+            </h2>
+          </header>
           <ul className="dr-trust-list">
             {trust.map((t, i) => (
               <li key={t.roman} className="dr-trust-card" data-reveal style={delay(i)}>
                 <p className="dr-trust-bar">
-                  <span>믿고 맡길 수 있는 이유</span>
+                  <span>{t.en}</span>
                   <span className="dr-trust-roman">{t.roman}</span>
                 </p>
                 <h3>{t.title}</h3>
-                <p className="dr-trust-en">{t.en}</p>
                 <p className="dr-trust-text">{t.text}</p>
               </li>
             ))}
@@ -250,13 +255,14 @@ export default function Home() {
       {/* 문의 */}
       <section className="dr-contact" aria-labelledby="contact-title">
         <div className="dr-wrap dr-contact-inner" data-reveal>
-          <div>
-            <h2 id="contact-title">어떤 현장인지 알려 주세요</h2>
-            <p>{company.address}</p>
-          </div>
+          <h2 id="contact-title">
+            <span className="dr-light">현장 상황을 알려 주시면</span>
+            <br />
+            필요한 인력을 제안해 드립니다
+          </h2>
           <div className="dr-actions">
             <Link href="/quote" className="dr-btn dr-btn-navy">견적·상담 문의</Link>
-            <a href={company.phoneHref} className="dr-btn dr-btn-ghost">{company.phone}</a>
+            <a href={company.phoneHref} className="dr-btn dr-btn-line">전화 {company.phone}</a>
           </div>
         </div>
       </section>
@@ -372,16 +378,19 @@ const drStyles = `
 .dr-trust-inner { position: relative; }
 .dr-trust-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; list-style: none; margin: 0; padding: 0; }
 .dr-trust-card { background: #fff; padding: 32px 32px 36px; transition: transform 0.3s ease; }
-.dr-trust-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 28px; background: #efefef; padding-left: 16px; font-size: 14px; color: #555; }
+.dr-trust-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 28px; background: #efefef; padding-left: 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6f7f99; }
 .dr-trust-roman { transition: background-color 0.3s ease; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #0b2350; color: #fff; font-family: Georgia, serif; font-size: 20px; }
-.dr-trust-card h3 { margin: 0; font-size: 26px; font-weight: 800; color: #0b2350; }
-.dr-trust-en { margin: 4px 0 20px; padding-bottom: 20px; border-bottom: 1px solid #ddd; font-size: 14px; color: #a7a7a7; }
+.dr-trust-head { margin-bottom: 48px; color: #fff; }
+.dr-trust-head h2 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
+.dr-trust-card h3 { margin: 0 0 20px; padding-bottom: 20px; border-bottom: 1px solid #ddd; font-size: 26px; font-weight: 800; color: #0b2350; }
 .dr-trust-text { margin: 0; font-size: 15px; line-height: 1.6; color: #555; }
 
 /* 문의 */
-.dr-contact { background: #111; color: #fff; padding: 80px 0; }
-.dr-contact-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px; }
-.dr-contact p { margin: 10px 0 0; font-size: 14px; color: #8e8e8e; }
+/* 문의: 어두운 사진 구간과 남색 푸터 사이를 밝은 면으로 끊어 줌 */
+.dr-contact { background: #fff; color: #111; padding: 110px 0 120px; }
+.dr-contact-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
+.dr-contact .dr-actions { justify-content: center; }
+.dr-btn-line { border-color: #c9ccd3; color: #111; }
 
 /* ---- 모션 ---- */
 /* 첫 화면: 사진이 천천히 다가오고, 문구가 차례로 올라옴 */
@@ -412,6 +421,7 @@ const drStyles = `
   .dr-btn-navy:hover { background: #002a78; }
   .dr-btn-ghost:hover { background: #fff; color: #111; border-color: #fff; }
   .dr-btn-white:hover { background: #c9d3e3; }
+  .dr-btn-line:hover { border-color: #0b2350; background: #0b2350; color: #fff; }
 
   .dr-step:hover { transform: translateY(-8px); }
   .dr-step:hover img { transform: scale(1.08); }
