@@ -48,17 +48,14 @@ const situations = [
 ];
 
 // 2019년에 가입한 협회 (회사 연혁에서 가져옴). 전체 연혁은 회사소개 > 연혁 페이지에 있음
-const associations = (history.find((g) => g.era === "2019")?.items ?? [])
-  .map(([, text]) => text.replace(/ 회원사$/, ""))
-  .join(", ");
-
-// 신뢰 카드 (대륜 3대 신뢰 원칙 자리)
-const trust = [
-  { roman: "I", title: "경찰청 허가", en: "Licensed", text: "광주경찰청 경비업 허가 제318호" },
-  { roman: "II", title: "전문 인력", en: "Trained Staff", text: "특수부대 경력과 다년간 경력을 갖춘 인력" },
-  { roman: "III", title: "장비 보유", en: "Own Equipment", text: equipment.security.slice(0, 4).map((e) => e.label).join(", ") + " 등" },
-  { roman: "IV", title: "협회 회원사", en: "Member", text: associations },
-];
+const associations = (history.find((g) => g.era === "2019")?.items ?? []).map(([date, text]) => ({
+  date: date.replace("-", "."),
+  name: text.replace(/ 회원사$/, ""),
+}));
+// 경호 장비 사진 4장
+const gear = equipment.security
+  .flatMap((e) => (e.photo ? [{ label: e.label, photo: e.photo }] : []))
+  .slice(0, 4);
 
 export default function Home() {
   return (
@@ -231,10 +228,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 어두운 사진 위 신뢰 카드 4장 */}
+      {/* 신뢰: 왼쪽 제목, 오른쪽 근거 카드 2×2 */}
       <section className="dr-trust" aria-labelledby="trust-title">
-        <Image src={src("fields", "196702098")} alt="" fill loading="eager" sizes="100vw" className="dr-trust-bg" />
-        <div className="dr-trust-shade" />
         <div className="dr-wrap dr-trust-inner">
           <header className="dr-trust-head" data-reveal>
             <h2 id="trust-title">
@@ -242,18 +237,43 @@ export default function Home() {
               <br />
               믿고 맡길 수 있는 이유
             </h2>
+            <p>말이 아니라 허가증, 장비, 회원 자격으로 보여 드립니다.</p>
           </header>
           <ul className="dr-trust-list">
-            {trust.map((t, i) => (
-              <li key={t.roman} className="dr-trust-card" data-reveal style={delay(i)}>
-                <p className="dr-trust-bar">
-                  <span>{t.en}</span>
-                  <span className="dr-trust-roman">{t.roman}</span>
-                </p>
-                <h3>{t.title}</h3>
-                <p className="dr-trust-text">{t.text}</p>
-              </li>
-            ))}
+            <li className="dr-trust-card" data-reveal style={delay(0)}>
+              <p className="dr-trust-label">경찰청 허가</p>
+              <p className="dr-trust-big">제318호</p>
+              <p className="dr-trust-text">광주경찰청 경비업 허가를 받은 경비업체입니다.</p>
+            </li>
+            <li className="dr-trust-card" data-reveal style={delay(1)}>
+              <p className="dr-trust-label">전문 인력</p>
+              <p className="dr-trust-big">특수부대 출신</p>
+              <p className="dr-trust-text">다년간 현장 경력을 갖춘 인력이 경호와 경비를 맡습니다.</p>
+            </li>
+            <li className="dr-trust-card" data-reveal style={delay(2)}>
+              <p className="dr-trust-label">직접 보유한 장비</p>
+              <ul className="dr-gear">
+                {gear.map((g) => (
+                  <li key={g.label}>
+                    <span className="dr-gear-photo">
+                      <Image src={src("equipment", g.photo.file)} alt={g.photo.alt} fill loading="eager" sizes="120px" />
+                    </span>
+                    <span>{g.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li className="dr-trust-card" data-reveal style={delay(3)}>
+              <p className="dr-trust-label">협회 회원사</p>
+              <ul className="dr-assoc">
+                {associations.map((a) => (
+                  <li key={a.name}>
+                    <span>{a.date}</span>
+                    {a.name}
+                  </li>
+                ))}
+              </ul>
+            </li>
           </ul>
         </div>
       </section>
@@ -384,18 +404,25 @@ const drStyles = `
 .dr-circle-arrow { transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 50%; font-size: 16px; transition: transform 0.2s ease; }
 
 /* 8. 신뢰 카드 */
-.dr-trust { position: relative; padding: 110px 0; overflow: hidden; }
-.dr-trust-bg { object-fit: cover; }
-.dr-trust-shade { position: absolute; inset: 0; background: rgba(10, 14, 22, 0.78); }
-.dr-trust-inner { position: relative; }
-.dr-trust-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; list-style: none; margin: 0; padding: 0; }
-.dr-trust-card { background: #fff; padding: 28px 26px 32px; transition: transform 0.3s ease; }
-.dr-trust-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 28px; background: #efefef; padding-left: 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6f7f99; }
-.dr-trust-roman { transition: background-color 0.3s ease; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #0b2350; color: #fff; font-family: Georgia, serif; font-size: 20px; }
-.dr-trust-head { margin-bottom: 48px; color: #fff; }
-.dr-trust-head h2 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
-.dr-trust-card h3 { margin: 0 0 20px; padding-bottom: 20px; border-bottom: 1px solid #ddd; font-size: 26px; font-weight: 800; color: #0b2350; }
+/* 신뢰: 밝은 면 위 2×2 근거 카드 */
+.dr-trust { background: #f2f2f2; padding: 120px 0; }
+.dr-trust-inner { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
+.dr-trust-head { position: sticky; top: 120px; }
+.dr-trust-head h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
+.dr-trust-head p { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #6b6b6b; }
+.dr-trust-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.dr-trust-card { display: flex; flex-direction: column; min-height: 260px; background: #fff; padding: 32px 30px; border-top: 4px solid #0b2350; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.dr-trust-label { margin: 0 0 auto; font-size: 15px; font-weight: 700; color: #6f7f99; }
+.dr-trust-big { margin: 28px 0 12px; font-size: clamp(32px, 3.2vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #0b2350; }
 .dr-trust-text { margin: 0; font-size: 15px; line-height: 1.6; color: #555; }
+.dr-gear { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; margin: 24px 0 0; padding: 0; }
+.dr-gear li { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #333; text-align: center; }
+.dr-gear-photo { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #f4f5f7; }
+.dr-gear-photo img { object-fit: cover; transition: transform 0.4s ease; }
+.dr-assoc { display: grid; gap: 14px; list-style: none; margin: 24px 0 0; padding: 0; }
+.dr-assoc li { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #e6e6e6; font-size: 17px; font-weight: 700; color: #111; }
+.dr-assoc li:last-child { padding-bottom: 0; border-bottom: 0; }
+.dr-assoc li span { flex: none; font-size: 13px; font-weight: 600; color: #8e8e8e; font-variant-numeric: tabular-nums; }
 
 /* 문의 */
 /* 문의: 어두운 사진 구간과 남색 푸터 사이를 밝은 면으로 끊어 줌 */
@@ -450,8 +477,8 @@ const drStyles = `
   .dr-circle a:hover { transform: scale(1.05); }
   .dr-circle a:hover .dr-circle-arrow { transform: rotate(45deg); background: #fff; color: #111; }
 
-  .dr-trust-card:hover { transform: translateY(-8px); }
-  .dr-trust-card:hover .dr-trust-roman { background: #003594; }
+  .dr-trust-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(11, 35, 80, 0.12); }
+  .dr-trust-card:hover .dr-gear-photo img { transform: scale(1.08); }
 }
 
 /* 키보드 포커스도 호버와 같은 표시 */
@@ -468,7 +495,8 @@ const drStyles = `
   .dr-grid { grid-template-columns: repeat(2, 1fr); }
   .dr-grid-label { grid-column: 1 / -1; padding: 8px 0 16px; }
   .dr-works-list { grid-template-columns: 1fr; }
-  .dr-trust-list { grid-template-columns: repeat(2, 1fr); }
+  .dr-trust-inner { grid-template-columns: 1fr; gap: 40px; }
+  .dr-trust-head { position: static; }
   .dr-circles { flex-direction: column; align-items: center; gap: 16px; }
   .dr-circle { margin: 0; }
   .dr-circle-2 { margin-top: 0; }
@@ -479,6 +507,8 @@ const drStyles = `
   .dr-hero { min-height: calc(100svh - 77px); }
   .dr-hero-copy { padding-top: 56px; padding-bottom: 48px; }
   .dr-steps, .dr-grid, .dr-trust-list { grid-template-columns: 1fr; }
+  .dr-trust { padding: 80px 0; }
+  .dr-trust-card { min-height: 0; }
   .dr-works { padding-top: 72px; }
   .dr-work { padding: 26px 24px 28px; }
   .dr-work-count { margin: 28px 0 20px; }
