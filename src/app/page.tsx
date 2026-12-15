@@ -36,7 +36,6 @@ const works = projectGroups.map((g) => ({
   shown: g.names.slice(0, 3),
   more: g.names.length - 3,
 }));
-const workTotal = works.reduce((sum, w) => sum + w.count, 0);
 // 흐르는 띠에 쓰는 전체 현장 이름
 const workNames = projectGroups.flatMap((g) => [...g.names]);
 
@@ -188,10 +187,9 @@ export default function Home() {
               <br />
               주요 실적
             </h2>
-            <div className="dr-works-side">
-              <p>재개발 현장부터 지역 축제, 병원과 모델하우스까지 {workTotal}곳을 맡아 왔습니다.</p>
-              <Link href="/projects" className="dr-btn dr-btn-white">실적 전체 보기</Link>
-            </div>
+            <Link href="/projects" className="dr-works-all">
+              실적 전체 보기 <span aria-hidden="true">→</span>
+            </Link>
           </header>
           <ul className="dr-works-list">
             {works.map((w, i) => (
@@ -343,8 +341,9 @@ const drStyles = `
 .dr-works { background: #0b2350; color: #fff; padding: clamp(72px, 11vh, 110px) 0 0; overflow: hidden; }
 .dr-works-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 48px; margin-bottom: clamp(28px, 4.5vh, 48px); }
 .dr-works-head h2 { margin: 0; font-size: clamp(28px, min(3.2vw, 5vh), 42px); line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; }
-.dr-works-side { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 420px; }
-.dr-works-side p { margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.75); }
+/* 실적 전체 보기: 버튼 대신 제목 옆 밑줄 링크 */
+.dr-works-all { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.28); font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.6); text-decoration: none; transition: color 0.3s ease, border-color 0.3s ease; }
+.dr-works-all span { transition: transform 0.3s ease; }
 .dr-works-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .dr-works-list li { display: flex; }
 .dr-work { display: flex; flex-direction: column; width: 100%; padding: clamp(22px, 3.4vh, 32px) clamp(22px, 2.2vw, 32px); border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.04); color: #fff; text-decoration: none; transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
@@ -425,6 +424,8 @@ const drStyles = `
 
 /* ---- 호버 (마우스가 있는 기기만) ---- */
 @media (hover: hover) {
+  .dr-works-all:hover { color: #fff; border-color: #fff; }
+  .dr-works-all:hover span { transform: translateX(6px); }
   .dr-btn:hover { transform: translateY(-2px); }
   .dr-btn-navy:hover { background: #002a78; }
   .dr-btn-ghost:hover { background: #fff; color: #111; border-color: #fff; }
