@@ -11,6 +11,9 @@ const withoutPhoto = equipment.security.filter((e) => !e.photo).map((e) => e.lab
 export default function SecurityPage() {
   return (
     <ServiceDetail
+      theme="dark"
+      worryStyle="list"
+      partsStyle="grid"
       id="security"
       title="경호·경비"
       hero={{ folder: "fields", file: "139945233" }}
