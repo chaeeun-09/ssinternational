@@ -316,7 +316,7 @@ export default function FacilityManagementPage() {
 }
 
 const fmStyles = `
-.fm { word-break: keep-all; color: #111; background: #fff; padding-bottom: 96px; }
+.fm { word-break: keep-all; color: #111; background: #fff; }
 .dr-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .dr-light { font-weight: 400; }
 .dr-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -438,7 +438,7 @@ const fmStyles = `
 @keyframes fm-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* 문의 */
-.dr-contact { background: #f2f2f2; padding: 110px 0 120px; }
+.dr-contact { background: #f2f2f2; padding: 110px 0 200px; }
 .dr-contact-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
 .dr-contact h2 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
 .dr-contact .dr-actions { justify-content: center; }
@@ -506,7 +506,6 @@ const fmStyles = `
   .fm-acc-copy p { max-height: none; margin-top: 10px; opacity: 1; transform: none; }
 }
 @media (max-width: 640px) {
-  .fm { padding-bottom: 72px; }
   .fm-head { margin-bottom: 36px; }
   .fm-head p br { display: none; }
   .fm-intro, .fm-worry, .fm-parts, .fm-strength, .fm-uses, .fm-faq { padding: 72px 0; }
@@ -519,7 +518,7 @@ const fmStyles = `
   .fm-float-label { display: none; }
   .fm-float-phone { font-size: 17px; }
   @keyframes fm-float-in-m { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-  .dr-contact { padding: 72px 0 80px; }
+  .dr-contact { padding: 72px 0 140px; }
   .dr-btn { flex: 1 1 100%; }
 }
 `;
