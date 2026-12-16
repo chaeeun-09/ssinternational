@@ -36,28 +36,6 @@ const parts = [
   { photo: src("business", "967681953"), title: "시설 점검", desc: "예방점검과 시설물 자재 관리로\n수명 연장" },
 ];
 
-// 5. 건물 유형별 활용 (실제 현장·실적 기준)
-const uses = [
-  {
-    photo: src("fields", "128985853"),
-    alt: "도로에 접한 고층 건물 두 동",
-    title: "아파트·오피스텔·주상복합",
-    desc: "출입 통제, 단지 미화, 주차 관리를 한 번에 맡깁니다.",
-  },
-  {
-    photo: src("fields", "115749233"),
-    alt: "병실에서 환자를 살피는 의료진",
-    title: "병원·요양시설",
-    desc: `${bothNow[0]?.replace(/^광주 광산구 /, "") ?? "종합병원"}에서 보안과 미화를 함께 맡고 있습니다.`,
-  },
-  {
-    photo: src("fields", "196702098"),
-    alt: "여러 층의 매장이 보이는 백화점 내부",
-    title: "상업시설·모델하우스",
-    desc: `세정아울렛과 모델하우스 등 ${cleaningWorks.length}곳의 위생관리를 맡았습니다.`,
-  },
-];
-
 // 6. 자주 묻는 질문 (답은 회사 자료에 있는 사실만)
 const faqs = [
   {
@@ -247,31 +225,11 @@ export default function FacilityManagementPage() {
               </ul>
             </article>
           </div>
-        </div>
-      </section>
-
-      {/* 6. 활용 */}
-      <section className="fm-uses" aria-labelledby="uses-title">
-        <div className="dr-wrap">
-          <header className="fm-head fm-head-center" data-reveal>
-            <h2 id="uses-title">이런 건물에서 맡고 있어요</h2>
-          </header>
-          <ul className="fm-use-list">
-            {uses.map((u, i) => (
-              <li key={u.title} className="fm-use-card" data-reveal style={delay(i)}>
-                <span className="fm-use-photo">
-                  <Image src={u.photo} alt={u.alt} fill sizes="(max-width: 900px) 100vw, 33vw" />
-                </span>
-                <span className="fm-use-body">
-                  <strong>{u.title}</strong>
-                  <span>{u.desc}</span>
-                  <Link href="/projects" className="fm-use-link">
-                    실적 보기 <span aria-hidden="true">→</span>
-                  </Link>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="fm-more">
+            <Link href="/projects">
+              실적 전체 보기 <span aria-hidden="true">→</span>
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -406,17 +364,9 @@ const fmStyles = `
 .fm-gear-photo { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: #fff; }
 .fm-gear-photo img { object-fit: cover; transition: transform 0.5s ease; }
 
-/* 활용 */
-.fm-uses { padding: clamp(90px, 12vh, 130px) 0; background: #f5f5f5; }
-.fm-use-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
-.fm-use-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid #e6e6e6; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease; }
-.fm-use-photo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #dfe3ea; }
-.fm-use-photo img { object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.fm-use-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 28px 28px 30px; }
-.fm-use-body strong { font-size: 20px; font-weight: 800; color: #111; }
-.fm-use-body > span { font-size: 15px; line-height: 1.65; color: #666; }
-.fm-use-link { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; min-height: 52px; border-radius: 10px; background: #111; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transition: background-color 0.25s ease; }
-.fm-use-link span { transition: transform 0.25s ease; }
+.fm-more { margin: 32px 0 0; text-align: right; }
+.fm-more a { font-size: 15px; font-weight: 700; color: #6f7f99; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(111, 127, 153, 0.4); transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+.fm-more a span { display: inline-block; transition: transform 0.25s ease; }
 
 /* 자주 묻는 질문 */
 .fm-faq { padding: clamp(90px, 12vh, 130px) 0; }
@@ -461,8 +411,6 @@ const fmStyles = `
 .fm-band .fm-band-copy { transition: opacity 0.8s ease 0.7s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.7s; }
 .fm-band.is-armed .fm-band-copy { opacity: 0; transform: translate(30px, -50%); }
 @keyframes fm-unzoom { from { transform: scale(1.25); } to { transform: scale(1); } }
-/* 활용 카드: 옆에서 밀려 들어옴 */
-.fm-use-card[data-reveal].is-armed { transform: translateX(60px); }
 /* 문의: 흐릿했다가 초점이 맞춰짐 */
 .dr-contact-inner[data-reveal].is-armed { transform: scale(0.92); filter: blur(16px); }
 
@@ -471,10 +419,8 @@ const fmStyles = `
   .fm-worry-card:hover { transform: translateY(-8px); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3); }
   .fm-worry-card:hover .fm-worry-photo img { transform: scale(1.06); }
   .fm-gear li:hover .fm-gear-photo img { transform: scale(1.08); }
-  .fm-use-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(11, 35, 80, 0.12); }
-  .fm-use-card:hover .fm-use-photo img { transform: scale(1.06); }
-  .fm-use-link:hover { background: #0b2350; }
-  .fm-use-link:hover span { transform: translateX(4px); }
+  .fm-more a:hover { color: #0b2350; text-decoration-color: #0b2350; }
+  .fm-more a:hover span { transform: translateX(4px); }
   .fm-qa summary:hover { color: #0b2350; }
   .dr-btn-navy:hover { background: #002a78; }
   .dr-btn-line:hover { border-color: #0b2350; background: #0b2350; color: #fff; }
@@ -490,7 +436,6 @@ const fmStyles = `
   .fm-facts li:nth-child(3) { border-left: 0; }
   .fm-split, .fm-faq-inner { grid-template-columns: 1fr; }
   .fm-faq-inner { gap: 0; }
-  .fm-use-list { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
   .fm-band { aspect-ratio: 4 / 3; }
   .fm-band-copy { width: auto; left: 28px; right: 28px; top: auto; bottom: 32px; transform: none; }
   .fm-band.is-armed .fm-band-copy { transform: translateY(20px); }
@@ -505,7 +450,7 @@ const fmStyles = `
 @media (max-width: 640px) {
   .fm-head { margin-bottom: 36px; }
   .fm-head p br { display: none; }
-  .fm-intro, .fm-worry, .fm-parts, .fm-strength, .fm-uses, .fm-faq { padding: 72px 0; }
+  .fm-intro, .fm-worry, .fm-parts, .fm-strength, .fm-faq { padding: 72px 0; }
   .fm-worry-list { grid-template-columns: 1fr; }
   .fm-acc-copy { left: 22px; right: 22px; bottom: 22px; }
   .fm-facts li { padding: 22px 16px; }
