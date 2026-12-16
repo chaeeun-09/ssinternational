@@ -11,10 +11,9 @@ const siteBase = process.env.NEXT_PUBLIC_SITE_BASE ?? "";
 const src = (folder: string, file: string) => `${siteBase}/company/${folder}/${file}.jpg`;
 const delay = (i: number) => ({ "--d": `${i * 110}ms` }) as CSSProperties;
 
-// 보안과 미화를 지금 함께 맡고 있는 곳 (도급 현황에서 두 쪽 모두 "현재"인 현장)
+// 도급 현황에서 지금("현재") 맡고 있는 현장
 const nowSites = (title: string) =>
   (subcontractGroups.find((g) => g.title.startsWith(title))?.items ?? []).filter(([s]) => s === "현재").map(([, n]) => n);
-const bothNow = nowSites("보안").filter((n) => nowSites("미화").includes(n));
 const cleaningNow = nowSites("미화");
 const associations = (history.find((g) => g.era === "2019")?.items ?? []).length;
 const cleaningGear = equipment.cleaning.flatMap((e) => (e.photo ? [{ label: e.label, photo: e.photo }] : []));
@@ -34,26 +33,6 @@ const parts = [
   { photo: src("business", "1966896194"), title: "미화", desc: "전문 장비를 갖춘 인력이\n근무 환경을 깨끗하게" },
   { photo: src("business", "1263806159"), title: "주차·차량 통제", desc: "주차시설 운영과\n차량 흐름 관리" },
   { photo: src("business", "967681953"), title: "시설 점검", desc: "예방점검과 시설물 자재 관리로\n수명 연장" },
-];
-
-// 6. 자주 묻는 질문 (답은 회사 자료에 있는 사실만)
-const faqs = [
-  {
-    q: "경비와 미화를 한 회사에 같이 맡길 수 있나요?",
-    a: `네. 지금 ${bothNow.join(", ") || "병원 현장"}에서 보안과 미화를 함께 맡고 있습니다. 필요한 업무만 골라서 맡기셔도 됩니다.`,
-  },
-  {
-    q: "경비업 허가를 받은 업체인가요?",
-    a: `광주경찰청 경비업 허가(제318호)를 받은 경비업체이며, 한국 경비협회 등 ${associations}개 협회 회원사입니다.`,
-  },
-  {
-    q: "어떤 건물을 맡을 수 있나요?",
-    a: "아파트, 오피스텔, 주상복합 같은 주거 시설부터 병원, 상업시설, 모델하우스까지 맡아 왔습니다.",
-  },
-  {
-    q: "견적은 어떻게 받나요?",
-    a: `견적문의 페이지에 건물 규모와 필요한 업무를 남겨 주시거나, ${company.phone}로 전화 주시면 됩니다.`,
-  },
 ];
 
 export default function FacilityManagementPage() {
@@ -233,28 +212,7 @@ export default function FacilityManagementPage() {
         </div>
       </section>
 
-      {/* 7. 자주 묻는 질문 */}
-      <section className="fm-faq" aria-labelledby="faq-title">
-        <div className="dr-wrap fm-faq-inner">
-          <header className="fm-head" data-reveal>
-            <h2 id="faq-title">자주 묻는 질문</h2>
-          </header>
-          <div className="fm-faq-list" data-reveal style={delay(1)}>
-            {faqs.map((f, i) => (
-              <details key={f.q} className="fm-qa" open={i === 0}>
-                <summary>
-                  <span className="fm-q">Q</span>
-                  {f.q}
-                  <span className="fm-qa-icon" aria-hidden="true" />
-                </summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. 문의 */}
+      {/* 7. 문의 */}
       <section className="dr-contact" aria-labelledby="fm-contact-title">
         <div className="dr-wrap dr-contact-inner" data-reveal>
           <h2 id="fm-contact-title">
@@ -368,22 +326,6 @@ const fmStyles = `
 .fm-more a { font-size: 15px; font-weight: 700; color: #6f7f99; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(111, 127, 153, 0.4); transition: color 0.2s ease, text-decoration-color 0.2s ease; }
 .fm-more a span { display: inline-block; transition: transform 0.25s ease; }
 
-/* 자주 묻는 질문 */
-.fm-faq { padding: clamp(90px, 12vh, 130px) 0; }
-.fm-faq-inner { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 48px; align-items: start; }
-.fm-faq-list { border-top: 2px solid #0b2350; }
-.fm-qa { border-bottom: 1px solid #e3e3e3; }
-.fm-qa summary { position: relative; display: flex; align-items: center; gap: 16px; padding: 24px 48px 24px 4px; font-size: 17px; font-weight: 700; color: #111; cursor: pointer; list-style: none; }
-.fm-qa summary::-webkit-details-marker { display: none; }
-.fm-q { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #eef2fa; color: #0b2350; font-size: 14px; font-weight: 800; }
-.fm-qa-icon { position: absolute; right: 8px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); }
-.fm-qa-icon::before, .fm-qa-icon::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: #0b2350; transition: transform 0.3s ease; }
-.fm-qa-icon::after { transform: rotate(90deg); }
-.fm-qa[open] .fm-qa-icon::after { transform: rotate(0deg); }
-.fm-qa[open] .fm-q { background: #0b2350; color: #fff; }
-.fm-qa p { margin: 0; padding: 0 4px 26px 50px; font-size: 15px; line-height: 1.75; color: #555; animation: fm-open 0.35s ease; }
-@keyframes fm-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-
 /* 문의 */
 .dr-contact { background: #f2f2f2; padding: 110px 0 200px; }
 .dr-contact-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
@@ -421,7 +363,6 @@ const fmStyles = `
   .fm-gear li:hover .fm-gear-photo img { transform: scale(1.08); }
   .fm-more a:hover { color: #0b2350; text-decoration-color: #0b2350; }
   .fm-more a:hover span { transform: translateX(4px); }
-  .fm-qa summary:hover { color: #0b2350; }
   .dr-btn-navy:hover { background: #002a78; }
   .dr-btn-line:hover { border-color: #0b2350; background: #0b2350; color: #fff; }
 }
@@ -434,8 +375,7 @@ const fmStyles = `
   .fm-worry-list { grid-template-columns: repeat(2, 1fr); }
   .fm-facts { grid-template-columns: repeat(2, 1fr); }
   .fm-facts li:nth-child(3) { border-left: 0; }
-  .fm-split, .fm-faq-inner { grid-template-columns: 1fr; }
-  .fm-faq-inner { gap: 0; }
+  .fm-split { grid-template-columns: 1fr; }
   .fm-band { aspect-ratio: 4 / 3; }
   .fm-band-copy { width: auto; left: 28px; right: 28px; top: auto; bottom: 32px; transform: none; }
   .fm-band.is-armed .fm-band-copy { transform: translateY(20px); }
@@ -450,7 +390,7 @@ const fmStyles = `
 @media (max-width: 640px) {
   .fm-head { margin-bottom: 36px; }
   .fm-head p br { display: none; }
-  .fm-intro, .fm-worry, .fm-parts, .fm-strength, .fm-faq { padding: 72px 0; }
+  .fm-intro, .fm-worry, .fm-parts, .fm-strength { padding: 72px 0; }
   .fm-worry-list { grid-template-columns: 1fr; }
   .fm-acc-copy { left: 22px; right: 22px; bottom: 22px; }
   .fm-facts li { padding: 22px 16px; }
