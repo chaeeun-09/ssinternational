@@ -17,7 +17,8 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
-.site-header { border-bottom: 1px solid var(--color-line); }
+/* 헤더를 페이지 위로 올려 하위 메뉴가 아래 사진에 가려지지 않게 함 */
+.site-header { position: relative; z-index: 60; background: #fff; border-bottom: 1px solid var(--color-line); }
 .site-header__inner {
   max-width: 1200px; margin: 0 auto; padding: 16px 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -25,15 +26,25 @@ a { color: inherit; text-decoration: none; }
 .site-header__logo { font-weight: 700; }
 .gnb { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
 .gnb__item { position: relative; }
-.gnb__item > a { font-weight: 500; }
+.gnb__item > a { position: relative; display: inline-block; padding: 6px 0; font-weight: 500; transition: color 0.2s ease; }
+/* 현재 메뉴·호버: 글자 아래 남색 선 */
+.gnb__item > a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #0b2350; transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.gnb__item > a[aria-current="page"] { color: #0b2350; font-weight: 700; }
+.gnb__item > a[aria-current="page"]::after, .gnb__item:hover > a::after { transform: scaleX(1); }
+.gnb__item:hover > a { color: #0b2350; }
+/* 하위 메뉴: 그림자 있는 둥근 상자, 메뉴 가운데 아래로 부드럽게 나타남
+   (마우스로 누른 뒤 포커스가 남아 열린 채로 있지 않도록 키보드 포커스일 때만 열림) */
 .gnb__sub {
-  display: none; position: absolute; top: 100%; left: 0; min-width: 160px;
-  background: #fff; border: 1px solid var(--color-line); padding: 8px 0; margin: 0; list-style: none;
+  position: absolute; top: calc(100% + 14px); left: 50%; min-width: 168px; margin: 0; padding: 8px; list-style: none;
+  background: #fff; border-radius: 12px; box-shadow: 0 18px 40px rgba(11, 35, 80, 0.14), 0 0 0 1px rgba(11, 35, 80, 0.06);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
 }
+.gnb__sub::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
 .gnb__item:hover .gnb__sub,
-.gnb__item:focus-within .gnb__sub { display: block; }
-.gnb__sub a { display: block; padding: 8px 16px; white-space: nowrap; }
-.gnb__sub a:hover { background: #f5f5f5; }
+.gnb__item:has(:focus-visible) .gnb__sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.gnb__sub a { display: block; padding: 10px 14px; border-radius: 8px; font-size: 15px; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
+.gnb__sub a:hover { background: #f2f5fa; color: #0b2350; }
 
 .page { max-width: 1200px; margin: 0 auto; padding: 64px 24px; min-height: 60vh; }
 .page__path { color: var(--color-muted); font-size: 14px; margin: 0; }
@@ -53,9 +64,12 @@ a { color: inherit; text-decoration: none; }
   .site-header--home.site-header--solid { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--color-line); }
   .site-header--home .site-header__logo, .site-header--home .gnb__item > a { color: #fff; transition: color 0.25s ease; }
   .site-header--home.site-header--solid .site-header__logo, .site-header--home.site-header--solid .gnb__item > a { color: var(--color-text); }
+  .site-header--home:not(.site-header--solid) .gnb__item > a::after { background: #fff; }
+  .site-header--home.site-header--solid .gnb__item:hover > a { color: #0b2350; }
 }
 /* 서브메뉴 글자색 */
-.site-header .gnb__sub a { color: var(--color-text); }
+.site-header .gnb__sub a { color: #333; }
+.site-header .gnb__sub a:hover { color: #0b2350; }
 
 /* 헤더 토글과 모바일 전체 메뉴: 데스크톱에서는 숨김 */
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1200px; margin: 0 auto; padding: 16px 24px; }
