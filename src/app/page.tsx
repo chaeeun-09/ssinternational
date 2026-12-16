@@ -101,7 +101,7 @@ export default function Home() {
           </header>
           <ul className="dr-circles">
             {situations.map((s, i) => (
-              <li key={s.no} className={`dr-circle dr-circle-${i + 1}`} data-reveal style={delay(i)}>
+              <li key={s.no} className={`dr-circle dr-circle-${i + 1}`}>
                 <Link href={s.href}>
                   <span className="dr-circle-no">{s.no}</span>
                   <span className="dr-circle-q">{s.q}</span>
@@ -368,14 +368,14 @@ const drStyles = `
 /* 7. 원형 카드 */
 .dr-circles { position: relative; display: flex; align-items: flex-start; justify-content: center; list-style: none; margin: 0; padding: 0; }
 .dr-circle { flex: none; width: 300px; height: 300px; border-radius: 50%; margin: 0 -10px; }
-.dr-circle a { transition: transform 0.35s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; border-radius: 50%; color: #fff; text-decoration: none; text-align: center; }
+.dr-circle a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; border-radius: 50%; color: #fff; text-decoration: none; text-align: center; }
 .dr-circle-1 a { background: #111; }
 .dr-circle-2 { margin-top: 100px; }
 .dr-circle-2 a { background: #6f7f99; }
 .dr-circle-3 a { background: #0b2350; }
 .dr-circle-no { font-size: 13px; }
 .dr-circle-q { white-space: pre-line; font-size: 20px; font-weight: 700; line-height: 1.45; }
-.dr-circle-arrow { transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 50%; font-size: 16px; transition: transform 0.2s ease; }
+.dr-circle-arrow { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 50%; font-size: 16px; }
 
 /* 8. 신뢰 카드 */
 /* 신뢰: 밝은 면 위 2×2 근거 카드 */
@@ -423,8 +423,6 @@ const drStyles = `
 [data-reveal] { transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1s cubic-bezier(0.77, 0, 0.18, 1), filter 0.9s ease; transition-delay: var(--d, 0ms); }
 [data-reveal].is-armed { opacity: 0; transform: translateY(36px); }
 /* 상담 원: 작게 시작해 살짝 튕기며 커짐 */
-.dr-circle[data-reveal] { transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--d, 0ms) * 2); }
-.dr-circle[data-reveal].is-armed { transform: scale(0.3); }
 /* 사업 사진 카드: 아래에서 위로 막이 걷히듯 드러남
    (li를 잘라 버리면 화면 감지가 안 되므로 안쪽 카드를 자름) */
 .dr-steps > li[data-reveal].is-armed { opacity: 1; transform: none; }
@@ -484,8 +482,6 @@ const drStyles = `
   .dr-work:hover .dr-work-names { color: #333; border-color: #dfe3ea; }
   .dr-work:hover .dr-work-more { color: #8e8e8e; }
 
-  .dr-circle a:hover { transform: scale(1.05); }
-  .dr-circle a:hover .dr-circle-arrow { transform: rotate(45deg); background: #fff; color: #111; }
 
   .dr-trust-card:hover::before { transform: scaleY(1); }
   .dr-trust-card:hover .dr-trust-label { color: rgba(255, 255, 255, 0.6); }
