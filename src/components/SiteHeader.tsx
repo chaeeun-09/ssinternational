@@ -26,6 +26,13 @@ export default function SiteHeader() {
     .filter(Boolean)
     .join(" ");
 
+  // 지금 보고 있는 페이지가 속한 메뉴 (고객센터는 /support 아래 전체)
+  const isCurrent = (href: string) => {
+    if (isHome) return false;
+    const base = href.startsWith("/support") ? "/support" : href;
+    return pathname === base || pathname.startsWith(`${base}/`);
+  };
+
   const close = () => {
     setOpen(false);
     setExpanded(null);
@@ -41,7 +48,9 @@ export default function SiteHeader() {
           <ul className="gnb">
             {NAV.map((item) => (
               <li key={item.href} className="gnb__item">
-                <Link href={item.href}>{item.label}</Link>
+                <Link href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                  {item.label}
+                </Link>
                 {item.children && (
                   <ul className="gnb__sub">
                     {item.children.map((child) => (
