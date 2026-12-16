@@ -388,9 +388,9 @@ const drStyles = `
 .dr-trust-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 40px 36px; }
 /* 호버: 칸이 아래에서부터 남색으로 차오름 */
 .dr-trust-card::before { content: ""; position: absolute; inset: 0; background: #0b2350; transform: scaleY(0); transform-origin: bottom; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-.dr-trust-card > * { position: relative; transition: color 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.9s cubic-bezier(0.77, 0, 0.18, 1) var(--d, 0ms); }
-.dr-trust-card > :nth-child(2) { transition-delay: 0s, 0s, calc(var(--d, 0ms) + 120ms); }
-.dr-trust-card > :nth-child(3) { transition-delay: 0s, 0s, calc(var(--d, 0ms) + 240ms); }
+.dr-trust-card > * { position: relative; transition: color 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1.3s cubic-bezier(0.77, 0, 0.18, 1) calc(var(--d, 0ms) * 2); }
+.dr-trust-card > :nth-child(2) { transition-delay: 0s, 0s, calc(var(--d, 0ms) * 2 + 200ms); }
+.dr-trust-card > :nth-child(3) { transition-delay: 0s, 0s, calc(var(--d, 0ms) * 2 + 400ms); }
 .dr-trust-card:nth-child(odd) { border-right: 1px solid #e3e3e3; }
 .dr-trust-card:nth-child(-n + 2) { border-bottom: 1px solid #e3e3e3; }
 .dr-trust-label { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: #6f7f99; }
@@ -423,21 +423,40 @@ const drStyles = `
 [data-reveal] { transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1s cubic-bezier(0.77, 0, 0.18, 1), filter 0.9s ease; transition-delay: var(--d, 0ms); }
 [data-reveal].is-armed { opacity: 0; transform: translateY(36px); }
 /* 상담 원: 작게 시작해 살짝 튕기며 커짐 */
-.dr-circle[data-reveal] { transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: var(--d, 0ms); }
-.dr-circle[data-reveal].is-armed { transform: scale(0.6); }
+.dr-circle[data-reveal] { transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--d, 0ms) * 2); }
+.dr-circle[data-reveal].is-armed { transform: scale(0.3); }
 /* 사업 사진 카드: 아래에서 위로 막이 걷히듯 드러남
    (li를 잘라 버리면 화면 감지가 안 되므로 안쪽 카드를 자름) */
 .dr-steps > li[data-reveal].is-armed { opacity: 1; transform: none; }
 .dr-steps > li[data-reveal] .dr-step { clip-path: inset(0); }
 .dr-steps > li[data-reveal].is-armed .dr-step { clip-path: inset(100% 0 0 0); }
-/* 서비스 분야 칸: 왼쪽에서 밀려 들어옴 */
-.dr-grid > li[data-reveal].is-armed:not(.dr-grid-label) { transform: translateX(-40px); }
+.dr-steps > li[data-reveal] .dr-step { transition: transform 0.35s ease, clip-path 1.4s cubic-bezier(0.77, 0, 0.18, 1) calc(var(--d, 0ms) * 1.6); }
+/* 막이 걷히는 동안 사진은 크게 시작해 제자리로 (끝난 뒤 호버 확대는 그대로) */
+.dr-steps > li.is-shown .dr-step img { animation: dr-unzoom 1.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0ms) * 1.6) backwards; }
+@keyframes dr-unzoom { from { transform: scale(1.35); } to { transform: scale(1); } }
+/* 서비스 분야 칸: 남색 띠가 왼쪽에서 덮었다가 오른쪽으로 빠지며 칸이 드러남 */
+.dr-grid > li[data-reveal]:not(.dr-grid-label) { position: relative; }
+.dr-grid > li[data-reveal].is-armed:not(.dr-grid-label) { opacity: 1; transform: none; }
+.dr-grid > li[data-reveal].is-armed:not(.dr-grid-label) .dr-grid-card { opacity: 0; }
+.dr-grid > li.is-shown:not(.dr-grid-label)::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #0b2350; pointer-events: none; animation: dr-sweep 1.1s cubic-bezier(0.77, 0, 0.18, 1) calc(var(--d, 0ms) * 1.6) both; }
+.dr-grid > li.is-shown:not(.dr-grid-label) .dr-grid-card { animation: dr-appear 0.01s linear calc(var(--d, 0ms) * 1.6 + 550ms) backwards; }
+@keyframes dr-sweep {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.01% { transform: scaleX(1); transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+@keyframes dr-appear { from { opacity: 0; } to { opacity: 1; } }
+/* 실적 카드: 뒤로 눕혀져 있다가 일어섬 */
+.dr-works-list > li[data-reveal] { transform-origin: 50% 100%; transition-duration: 1.1s; }
+.dr-works-list > li[data-reveal].is-armed { transform: perspective(1000px) rotateX(35deg) translateY(60px); }
 /* 신뢰 칸: 글자가 왼쪽에서 오른쪽으로 닦아내듯 한 줄씩 드러남 */
 .dr-trust-card[data-reveal].is-armed { opacity: 1; transform: none; }
 .dr-trust-card[data-reveal] > p { clip-path: inset(-10px -20px -10px -10px); }
 .dr-trust-card[data-reveal].is-armed > p { clip-path: inset(-10px 100% -10px -10px); }
 /* 문의: 흐릿했다가 초점이 맞춰짐 */
-.dr-contact-inner[data-reveal].is-armed { transform: scale(0.97); filter: blur(10px); }
+.dr-contact-inner[data-reveal] { transition-duration: 1.4s; }
+.dr-contact-inner[data-reveal].is-armed { transform: scale(0.9); filter: blur(18px); }
 
 /* 사진 띠: 화면에 들어오면 사진이 천천히 가까워짐 */
 .dr-band-bg { transform: scale(1.08); transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1); }
