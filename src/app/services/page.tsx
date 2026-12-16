@@ -26,6 +26,7 @@ type Biz = {
   tasks: readonly string[];
   rows: Row[];
   work?: { count: number; label: string };
+  detail?: string;
 };
 
 // 네 가지 사업: 설명은 회사 소개 문구, 하는 일·장비·현장은 서비스 분야·장비·실적 자료에서 가져옴
@@ -48,6 +49,7 @@ const businesses: Biz[] = [
     photo: businessOverview.facilities.photo,
     tasks: ["예방점검", "시설물 자재 관리", "수명 연장 관리"],
     rows: [{ label: "맡는 건물", items: ["아파트", "오피스텔", "주상복합"] }],
+    detail: businessOverview.facilities.href,
   },
   {
     id: "cleaning",
@@ -141,6 +143,11 @@ export default function ServicesPage() {
                   </div>
                 ))}
               </dl>
+              {b.detail && (
+                <Link href={b.detail} className="sv-more">
+                  자세히 보기 <span aria-hidden="true">→</span>
+                </Link>
+              )}
               {b.work && (
                 <Link href="/projects" className="sv-work">
                   <span>{b.work.label}</span>
@@ -285,6 +292,9 @@ const svStyles = `
 .sv-work strong { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .sv-work-arrow { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid #c9d1df; border-radius: 50%; font-size: 15px; }
 
+.sv-more { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; padding: 18px 22px; border-left: 3px solid #0b2350; background: #f2f5fa; color: #0b2350; font-size: 16px; font-weight: 700; text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease; }
+.sv-more span { transition: transform 0.3s ease; }
+
 /* 일하는 곳 */
 .sv-fields { padding: clamp(80px, 11vh, 120px) 0; background: #f2f2f2; }
 .sv-head { margin-bottom: 48px; }
@@ -338,6 +348,8 @@ const svStyles = `
   .sv-tabs a:hover { color: #0b2350; }
   .sv-tabs a:hover::after { transform: scaleX(1); }
   .sv-biz-photo:hover img { transform: scale(1.05); }
+  .sv-more:hover { background: #0b2350; color: #fff; }
+  .sv-more:hover span { transform: translateX(6px); }
   .sv-work:hover::before { transform: scaleX(1); }
   .sv-work:hover > * { color: #fff; }
   .sv-work:hover > span:first-child { color: rgba(255, 255, 255, 0.7); }
