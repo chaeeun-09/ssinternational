@@ -24,6 +24,7 @@ export const NAV: NavItem[] = [
       { label: "경호·경비", href: "/services/security" },
       { label: "건물종합관리", href: "/services/facility-management" },
       { label: "청소·미화", href: "/services/cleaning" },
+      { label: "주차·차량통제", href: "/services/parking-control" },
       { label: "도급 현황", href: "/services/subcontract" },
     ],
   },
