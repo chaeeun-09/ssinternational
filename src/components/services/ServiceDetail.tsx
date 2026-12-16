@@ -30,6 +30,14 @@ export type ServiceDetailProps = {
   band: { photo: Photo; title: string; text: string };
   cards: DetailCard[];
   contact: [string, string];
+  /** 페이지 분위기: base 남색(건물종합관리), dark 어두운(경호·경비), fresh 밝은 민트(청소·미화), signal 남색·노랑(주차·차량통제) */
+  theme?: "base" | "dark" | "fresh" | "signal";
+  /** 머리: full 사진 전체 배경, split 글과 사진을 좌우로 */
+  heroStyle?: "full" | "split";
+  /** 이런 고민: cards 사진 카드, list 번호 목록 */
+  worryStyle?: "cards" | "list";
+  /** 서비스 구성: accordion 펼침 패널, grid 2×2 타일, rows 좌우 번갈아, steps 순서 단계 */
+  partsStyle?: "accordion" | "grid" | "rows" | "steps";
 };
 
 // 줄바꿈(\n)을 <br />로
@@ -82,25 +90,50 @@ function Card({ card, index }: { card: DetailCard; index: number }) {
   );
 }
 
+const no = (i: number) => String(i + 1).padStart(2, "0");
+
 export default function ServiceDetail(p: ServiceDetailProps) {
+  const theme = p.theme ?? "base";
+  const heroStyle = p.heroStyle ?? "full";
+  const worryStyle = p.worryStyle ?? "cards";
+  const partsStyle = p.partsStyle ?? "accordion";
   return (
-    <main className="dr fm">
+    <main className={`dr fm fm-theme-${theme}`}>
       <style>{detailStyles}</style>
       <HomeMotion />
 
       {/* 1. 머리 */}
-      <section className="fm-hero" aria-labelledby={`${p.id}-title`}>
-        <Image src={photoSrc(p.hero.folder, p.hero.file)} alt="" fill priority sizes="100vw" className="fm-hero-bg" />
-        <div className="fm-hero-shade" />
-        <div className="dr-wrap fm-hero-copy">
-          <p className="fm-crumb">
-            <Link href="/">HOME</Link> <span aria-hidden="true">/</span> <Link href="/services">사업 분야</Link>{" "}
-            <span aria-hidden="true">/</span> {p.title}
-          </p>
-          <h1 id={`${p.id}-title`}>{p.title}</h1>
-          <p className="fm-hero-lead">{lines(p.lead)}</p>
-        </div>
-      </section>
+      {heroStyle === "split" ? (
+        <section className="fm-hero fm-hero-split" aria-labelledby={`${p.id}-title`}>
+          <div className="dr-wrap fm-hero-grid">
+            <div className="fm-hero-copy">
+              <p className="fm-crumb">
+                <Link href="/">HOME</Link> <span aria-hidden="true">/</span> <Link href="/services">사업 분야</Link>{" "}
+                <span aria-hidden="true">/</span> {p.title}
+              </p>
+              <h1 id={`${p.id}-title`}>{p.title}</h1>
+              <p className="fm-hero-lead">{lines(p.lead)}</p>
+            </div>
+            <div className="fm-hero-pic">
+              <Image src={photoSrc(p.hero.folder, p.hero.file)} alt="" fill priority sizes="(max-width: 900px) 100vw, 50vw" />
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="fm-hero" aria-labelledby={`${p.id}-title`}>
+          <Image src={photoSrc(p.hero.folder, p.hero.file)} alt="" fill priority sizes="100vw" className="fm-hero-bg" />
+          <div className="fm-hero-shade" />
+          <div className="dr-wrap fm-hero-copy">
+            <p className="fm-crumb">
+              <Link href="/">HOME</Link> <span aria-hidden="true">/</span> <Link href="/services">사업 분야</Link>{" "}
+              <span aria-hidden="true">/</span> {p.title}
+            </p>
+            <h1 id={`${p.id}-title`}>{p.title}</h1>
+            <p className="fm-hero-lead">{lines(p.lead)}</p>
+          </div>
+        </section>
+      )}
+      {theme === "signal" && <div className="fm-tape" aria-hidden="true" />}
 
       {/* 떠 있는 상담 바 */}
       <div className="fm-float" role="complementary" aria-label="빠른 상담">
@@ -133,41 +166,105 @@ export default function ServiceDetail(p: ServiceDetailProps) {
           <header className="fm-head fm-head-center" data-reveal>
             <h2 id="worry-title">{p.worries.title}</h2>
           </header>
-          <ul className="fm-worry-list">
-            {p.worries.items.map((w, i) => (
-              <li key={w.q} className="fm-worry-card" data-reveal style={delay(i)}>
-                <span className="fm-worry-photo">
-                  <Image src={photoSrc(w.photo.folder, w.photo.file)} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" />
-                </span>
-                <span className="fm-worry-text">
-                  <strong>{w.q}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {worryStyle === "list" ? (
+            <ol className="fm-wlist">
+              {p.worries.items.map((w, i) => (
+                <li key={w.q} className="fm-wrow" data-reveal style={delay(i)}>
+                  <span className="fm-wrow-no">{no(i)}</span>
+                  <strong>{w.q.replace("\n", " ")}</strong>
+                  <span className="fm-wrow-pic">
+                    <Image src={photoSrc(w.photo.folder, w.photo.file)} alt="" fill sizes="180px" />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ul className="fm-worry-list">
+              {p.worries.items.map((w, i) => (
+                <li key={w.q} className="fm-worry-card" data-reveal style={delay(i)}>
+                  <span className="fm-worry-photo">
+                    <Image src={photoSrc(w.photo.folder, w.photo.file)} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" />
+                  </span>
+                  <span className="fm-worry-text">
+                    <strong>{w.q}</strong>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
-      {/* 4. 서비스 구성: 마우스를 올린 패널이 넓게 펼쳐지며 설명이 나옴 (아무것도 안 올렸을 땐 첫 패널) */}
+      {/* 4. 서비스 구성 (펼침 패널은 마우스를 올린 패널이 넓게 펼쳐지며 설명이 나옴, 아무것도 안 올렸을 땐 첫 패널) */}
       <section className="fm-parts" aria-labelledby="parts-title">
         <div className="dr-wrap">
           <header className="fm-head fm-head-center" data-reveal>
             <h2 id="parts-title">{p.parts.title}</h2>
           </header>
-          <ul className="fm-acc">
-            {p.parts.items.map((part, i) => (
-              <li key={part.title} className="fm-acc-item" data-reveal style={delay(i)} tabIndex={0}>
-                <div className="fm-acc-in">
-                  <Image src={photoSrc(part.photo.folder, part.photo.file)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
-                  <span className="fm-acc-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="fm-acc-copy">
+          {partsStyle === "accordion" && (
+            <ul className="fm-acc">
+              {p.parts.items.map((part, i) => (
+                <li key={part.title} className="fm-acc-item" data-reveal style={delay(i)} tabIndex={0}>
+                  <div className="fm-acc-in">
+                    <Image src={photoSrc(part.photo.folder, part.photo.file)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
+                    <span className="fm-acc-no" aria-hidden="true">{no(i)}</span>
+                    <div className="fm-acc-copy">
+                      <h3>{part.title}</h3>
+                      <p>{part.desc}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {partsStyle === "grid" && (
+            <ul className="fm-tiles">
+              {p.parts.items.map((part, i) => (
+                <li key={part.title} className="fm-tile" data-reveal style={delay(i)}>
+                  <div className="fm-tile-in">
+                    <Image src={photoSrc(part.photo.folder, part.photo.file)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
+                    <div className="fm-tile-copy">
+                      <span aria-hidden="true">{no(i)}</span>
+                      <h3>{part.title}</h3>
+                      <p>{part.desc}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {partsStyle === "rows" && (
+            <ol className="fm-rows">
+              {p.parts.items.map((part, i) => (
+                <li key={part.title} className="fm-row" data-reveal>
+                  <div className="fm-row-pic">
+                    <div className="fm-row-pic-in">
+                      <Image src={photoSrc(part.photo.folder, part.photo.file)} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" />
+                    </div>
+                  </div>
+                  <div className="fm-row-copy">
+                    <span aria-hidden="true">{no(i)}</span>
                     <h3>{part.title}</h3>
                     <p>{part.desc}</p>
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ol>
+          )}
+          {partsStyle === "steps" && (
+            <ol className="fm-steps">
+              {p.parts.items.map((part, i) => (
+                <li key={part.title} className="fm-step" data-reveal style={delay(i)}>
+                  <span className="fm-step-no" aria-hidden="true">{no(i)}</span>
+                  <span className="fm-step-pic">
+                    <Image src={photoSrc(part.photo.folder, part.photo.file)} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" />
+                  </span>
+                  <h3>{part.title}</h3>
+                  <p>{part.desc}</p>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </section>
 
@@ -349,6 +446,168 @@ export const detailStyles = `
 @keyframes fm-unzoom { from { transform: scale(1.25); } to { transform: scale(1); } }
 /* 문의: 흐릿했다가 초점이 맞춰짐 */
 .dr-contact-inner[data-reveal].is-armed { transform: scale(0.92); filter: blur(16px); }
+
+/* ===== 배치 변형 ===== */
+
+/* 머리: 글과 사진을 좌우로 (청소·미화) */
+.fm-hero-split { min-height: 0; padding: clamp(56px, 9vh, 96px) 0; background: var(--alt, #f2f5fa); color: #111; }
+.fm-hero-grid { position: relative; display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(32px, 5vw, 72px); align-items: center; width: 100%; }
+.fm-hero-split .fm-crumb { color: #6f7f99; }
+.fm-hero-split h1 { color: var(--ink, #0b2350); }
+.fm-hero-split .fm-hero-lead { color: #444; }
+.fm-hero-pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 28px 28px 28px 120px; background: #dfe3ea; animation: fm-pic-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+.fm-hero-pic img { object-fit: cover; animation: fm-zoom 2.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes fm-pic-in { from { clip-path: circle(0% at 70% 60%); } to { clip-path: circle(110% at 70% 60%); } }
+
+/* 머리 아래 안전 띠 (주차·차량통제) */
+.fm-tape { height: 14px; background: repeating-linear-gradient(-45deg, #f2b705 0 18px, #0b2350 18px 36px); }
+
+/* 이런 고민: 번호 목록 */
+.fm-wlist { list-style: none; margin: 0 auto; padding: 0; max-width: 960px; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.18)); }
+.fm-wrow { position: relative; display: grid; grid-template-columns: 96px 1fr 180px; align-items: center; gap: 24px; padding: 22px 8px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.18)); transition: background-color 0.35s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.fm-wrow-no { font-size: clamp(32px, 3.4vw, 48px); font-weight: 800; letter-spacing: -0.04em; color: var(--acc, #8fb0ff); }
+.fm-wrow strong { font-size: clamp(18px, 1.7vw, 23px); font-weight: 700; line-height: 1.45; }
+.fm-wrow-pic { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #1b2540; }
+.fm-wrow-pic img { object-fit: cover; filter: grayscale(1) brightness(0.75); transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* 서비스 구성: 2×2 타일 (경호·경비) */
+.fm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.fm-tile { position: relative; aspect-ratio: 16 / 10; }
+.fm-tile-in { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; background: #141d36; color: #fff; }
+.fm-tile-in img { object-fit: cover; transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.fm-tile-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 10, 25, 0.05) 30%, rgba(5, 10, 25, 0.9) 100%); transition: background-color 0.5s ease; }
+.fm-tile-copy { position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 26px; }
+.fm-tile-copy span { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: var(--acc, #8fb0ff); }
+.fm-tile-copy h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -0.02em; }
+.fm-tile-copy p { max-height: 0; margin: 0; overflow: hidden; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.85); white-space: pre-line; opacity: 0; transition: max-height 0.5s ease, margin 0.5s ease, opacity 0.4s ease; }
+
+/* 서비스 구성: 좌우 번갈아 (청소·미화) */
+.fm-rows { display: flex; flex-direction: column; gap: clamp(48px, 7vw, 88px); list-style: none; margin: 0; padding: 0; }
+.fm-row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.fm-row:nth-child(even) .fm-row-pic { order: 2; }
+.fm-row-pic { position: relative; aspect-ratio: 16 / 10; }
+.fm-row-pic-in { position: absolute; inset: 0; overflow: hidden; border-radius: 24px; background: #dfe3ea; }
+.fm-row-pic-in img { object-fit: cover; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.fm-row-copy span { display: block; font-size: clamp(56px, 6vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: var(--acc, #003594); opacity: 0.25; }
+.fm-row-copy h3 { margin: 14px 0 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink, #0b2350); }
+.fm-row-copy p { margin: 14px 0 0; font-size: 17px; line-height: 1.7; color: #555; white-space: pre-line; }
+
+/* 서비스 구성: 순서 단계 (주차·차량통제) */
+.fm-steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
+.fm-steps::before { content: ""; position: absolute; top: 27px; left: 28px; right: 28px; border-top: 2px dashed rgba(11, 35, 80, 0.25); }
+.fm-step { position: relative; display: flex; flex-direction: column; }
+.fm-step-no { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 22px; border-radius: 50%; background: var(--acc, #f2b705); color: #0b2350; font-size: 17px; font-weight: 800; box-shadow: 0 0 0 8px var(--alt, #eef2fa); }
+.fm-step-pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #dfe3ea; }
+.fm-step-pic img { object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.fm-step h3 { margin: 20px 0 0; font-size: 20px; font-weight: 800; color: #0b2350; letter-spacing: -0.02em; }
+.fm-step p { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: #555; white-space: pre-line; }
+
+/* 변형 등장 모션 (관찰 대상은 자르지 않고 안쪽만) */
+.fm-wrow[data-reveal].is-armed { transform: translateX(-48px); }
+.fm-tile[data-reveal].is-armed { opacity: 1; transform: none; }
+.fm-tile .fm-tile-in { clip-path: inset(0 round 16px); transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.18, 1) calc(var(--d, 0ms) * 1.4); }
+.fm-tile.is-armed .fm-tile-in { clip-path: inset(0 100% 0 0 round 16px); }
+.fm-tile.is-shown .fm-tile-in img { animation: fm-unzoom 1.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0ms) * 1.4) backwards; }
+.fm-row[data-reveal].is-armed { opacity: 1; transform: none; }
+.fm-row .fm-row-pic-in { clip-path: circle(80% at 50% 50%); transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1); }
+.fm-row.is-armed .fm-row-pic-in { clip-path: circle(0% at 50% 50%); }
+.fm-row .fm-row-copy { transition: opacity 0.9s ease 0.35s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
+.fm-row.is-armed .fm-row-copy { opacity: 0; transform: translateY(32px); }
+.fm-step[data-reveal].is-armed { transform: translateY(48px); }
+.fm-step .fm-step-no { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--d, 0ms) + 250ms); }
+.fm-step.is-armed .fm-step-no { transform: scale(0); }
+
+/* ===== 분위기 ===== */
+
+/* 경호·경비: 어두운 */
+.fm-theme-dark { --acc: #6f97ff; --line: rgba(255, 255, 255, 0.14); background: #0a1020; color: #fff; }
+.fm-theme-dark .fm-hero { min-height: clamp(460px, 80vh, 760px); }
+.fm-theme-dark .fm-hero-shade { background: linear-gradient(90deg, rgba(5, 9, 20, 0.92) 0%, rgba(5, 9, 20, 0.6) 55%, rgba(5, 9, 20, 0.35) 100%); }
+.fm-theme-dark .fm-hero-bg { filter: grayscale(0.5); }
+.fm-theme-dark .fm-head p { color: #a7b3cc; }
+.fm-theme-dark .fm-facts { border-top-color: var(--acc); }
+.fm-theme-dark .fm-facts li { border-color: var(--line); }
+.fm-theme-dark .fm-facts span { color: #8b98b5; }
+.fm-theme-dark .fm-facts strong { color: #fff; }
+.fm-theme-dark .fm-worry { background: #0f1830; }
+.fm-theme-dark .fm-parts { background: #0a1020; }
+.fm-theme-dark .fm-split-card { background: #121b33; }
+.fm-theme-dark .fm-split-card h3 { color: #fff; }
+.fm-theme-dark .fm-split-card > p, .fm-theme-dark .fm-note { color: #a7b3cc; }
+.fm-theme-dark .fm-sites li { border-color: var(--line); color: #dbe1ee; }
+.fm-theme-dark .fm-tag { background: var(--acc); color: #0a1020; }
+.fm-theme-dark .fm-tag-off { background: #26324f; color: #a7b3cc; }
+.fm-theme-dark .fm-gear li { color: #dbe1ee; }
+.fm-theme-dark .fm-more a { color: #8b98b5; text-decoration-color: rgba(139, 152, 181, 0.4); }
+.fm-theme-dark .dr-contact { background: #0f1830; color: #fff; }
+.fm-theme-dark .dr-btn-navy { background: var(--acc); color: #0a1020; }
+.fm-theme-dark .dr-btn-line { border-color: rgba(255, 255, 255, 0.4); color: #fff; }
+
+/* 청소·미화: 밝은 민트 */
+.fm-theme-fresh { --acc: #12917f; --ink: #0b4f47; --alt: #eaf6f3; --line: #d3e7e2; }
+.fm-theme-fresh .fm-facts { border-top-color: var(--acc); }
+.fm-theme-fresh .fm-facts span { color: #5b8a83; }
+.fm-theme-fresh .fm-facts strong { color: var(--ink); }
+.fm-theme-fresh .fm-worry { background: var(--alt); color: #111; }
+.fm-theme-fresh .fm-worry-card { box-shadow: 0 10px 30px rgba(11, 79, 71, 0.08); }
+.fm-theme-fresh .fm-parts { background: #fff; }
+.fm-theme-fresh .fm-band-in { background: var(--ink); }
+.fm-theme-fresh .fm-band-in::after { background: linear-gradient(90deg, rgba(5, 40, 36, 0.1) 0%, rgba(5, 40, 36, 0.85) 62%); }
+.fm-theme-fresh .fm-split-card { background: var(--alt); }
+.fm-theme-fresh .fm-split-card h3 { color: var(--ink); }
+.fm-theme-fresh .fm-sites li { border-color: var(--line); }
+.fm-theme-fresh .fm-sites-plain li::before { background: var(--acc); }
+.fm-theme-fresh .dr-contact { background: var(--alt); }
+.fm-theme-fresh .dr-btn-navy, .fm-theme-fresh .fm-float-btn { background: var(--acc); }
+.fm-theme-fresh .fm-float-phone { color: var(--ink); }
+
+/* 주차·차량통제: 남색과 안전 노랑 */
+.fm-theme-signal { --acc: #f2b705; --alt: #eef2fa; --line: rgba(255, 255, 255, 0.16); }
+.fm-theme-signal .fm-hero-shade { background: linear-gradient(90deg, rgba(11, 35, 80, 0.9) 0%, rgba(11, 35, 80, 0.55) 60%, rgba(11, 35, 80, 0.25) 100%); }
+.fm-theme-signal .fm-hero h1 { color: #fff; }
+.fm-theme-signal .fm-hero-lead { border-left: 4px solid var(--acc); padding-left: 16px; }
+.fm-theme-signal .fm-facts { border-top: 4px solid var(--acc); }
+.fm-theme-signal .fm-worry { background: #0b2350; }
+.fm-theme-signal .fm-parts { background: var(--alt); }
+.fm-theme-signal .fm-band-in::after { background: linear-gradient(90deg, rgba(11, 35, 80, 0.2) 0%, rgba(11, 35, 80, 0.9) 62%); }
+.fm-theme-signal .fm-band-copy h3 { box-shadow: inset 0 -10px 0 rgba(242, 183, 5, 0.45); display: inline; }
+.fm-theme-signal .fm-sites-plain li::before { width: 10px; height: 10px; border-radius: 2px; background: var(--acc); }
+.fm-theme-signal .dr-btn-navy { background: #0b2350; box-shadow: inset 0 -4px 0 var(--acc); }
+.fm-theme-signal .fm-float-btn { background: #0b2350; box-shadow: inset 0 -4px 0 var(--acc); }
+
+@media (hover: hover) {
+  .fm-wrow:hover { padding-left: 24px; background: rgba(255, 255, 255, 0.04); }
+  .fm-wrow:hover .fm-wrow-pic img { filter: none; transform: scale(1.06); }
+  .fm-tile:hover .fm-tile-in img { transform: scale(1.06); }
+  .fm-tile:hover .fm-tile-copy p { max-height: 100px; margin-top: 10px; opacity: 1; }
+  .fm-row:hover .fm-row-pic-in img { transform: scale(1.05); }
+  .fm-step:hover .fm-step-pic img { transform: scale(1.06); }
+  .fm-theme-fresh .dr-btn-navy:hover, .fm-theme-fresh .fm-float-btn:hover { background: var(--ink); }
+  .fm-theme-dark .dr-btn-navy:hover { background: #fff; }
+  .fm-theme-dark .dr-btn-line:hover { background: #fff; border-color: #fff; color: #0a1020; }
+  .fm-theme-dark .fm-more a:hover { color: #fff; text-decoration-color: #fff; }
+}
+
+@media (max-width: 1000px) {
+  .fm-steps { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
+  .fm-steps::before { display: none; }
+}
+@media (max-width: 900px) {
+  .fm-hero-grid { grid-template-columns: 1fr; }
+  .fm-hero-pic { border-radius: 20px 20px 20px 64px; }
+  .fm-row { grid-template-columns: 1fr; gap: 20px; }
+  .fm-row:nth-child(even) .fm-row-pic { order: 0; }
+}
+@media (max-width: 760px) {
+  .fm-tiles { grid-template-columns: 1fr; }
+  .fm-tile-copy p { max-height: none; margin-top: 10px; opacity: 1; }
+}
+@media (max-width: 640px) {
+  .fm-wrow { grid-template-columns: 52px 1fr; gap: 14px; padding: 18px 4px; }
+  .fm-wrow-pic { display: none; }
+  .fm-steps { grid-template-columns: 1fr; }
+  .fm-tile-copy { left: 20px; right: 20px; bottom: 20px; }
+}
 
 @media (hover: hover) {
   .fm-float-btn:hover { background: #002a78; }
