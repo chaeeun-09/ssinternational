@@ -11,6 +11,9 @@ const eventTasks = (events && "description" in events ? events.description : "")
 export default function ParkingControlPage() {
   return (
     <ServiceDetail
+      theme="signal"
+      worryStyle="list"
+      partsStyle="steps"
       id="parking"
       title="주차·차량통제"
       hero={{ folder: "business", file: "1263806159" }}
