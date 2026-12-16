@@ -12,6 +12,9 @@ const cleaningGear = equipment.cleaning.flatMap((e) => (e.photo ? [{ label: e.la
 export default function CleaningPage() {
   return (
     <ServiceDetail
+      theme="fresh"
+      heroStyle="split"
+      partsStyle="rows"
       id="cleaning"
       title="청소·미화"
       hero={{ folder: "fields", file: "196702098" }}
