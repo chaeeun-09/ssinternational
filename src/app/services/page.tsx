@@ -26,7 +26,7 @@ type Biz = {
   tasks: readonly string[];
   rows: Row[];
   work?: { count: number; label: string };
-  detail?: string;
+  href: string;
 };
 
 // 네 가지 사업: 설명은 회사 소개 문구, 하는 일·장비·현장은 서비스 분야·장비·실적 자료에서 가져옴
@@ -40,6 +40,7 @@ const businesses: Biz[] = [
     tasks: ["현장 경호", "신변보호", "출입 통제", "CCTV 관제"],
     rows: [{ label: "보유 장비", items: equipment.security.map((e) => e.label) }],
     work: { count: workCount("security"), label: "재개발·경호 실적" },
+    href: businessOverview.security.href,
   },
   {
     id: "facilities",
@@ -49,7 +50,7 @@ const businesses: Biz[] = [
     photo: businessOverview.facilities.photo,
     tasks: ["예방점검", "시설물 자재 관리", "수명 연장 관리"],
     rows: [{ label: "맡는 건물", items: ["아파트", "오피스텔", "주상복합"] }],
-    detail: businessOverview.facilities.href,
+    href: businessOverview.facilities.href,
   },
   {
     id: "cleaning",
@@ -63,6 +64,7 @@ const businesses: Biz[] = [
       { label: "지금 맡은 곳", items: nowCleaning },
     ],
     work: { count: workCount("cleaning"), label: "위생관리 실적" },
+    href: businessOverview.cleaning.href,
   },
   {
     id: "parking",
@@ -73,6 +75,7 @@ const businesses: Biz[] = [
     tasks: ["교통통제", "주정차 관리", "교통정리", "행사 안전관리"],
     rows: [{ label: "맡는 현장", items: ["주차시설", "지역 축제", "행사장"] }],
     work: { count: workCount("events"), label: "행사 실적" },
+    href: businessOverview.parking.href,
   },
 ];
 
@@ -121,14 +124,19 @@ export default function ServicesPage() {
         <section key={b.id} id={b.id} className={`sv-biz${i % 2 ? " sv-biz-flip" : ""}`} aria-labelledby={`${b.id}-title`}>
           <div className="dr-wrap sv-biz-inner">
             <div className="sv-biz-photo" data-reveal>
-              <div className="sv-biz-photo-in">
+              <Link href={b.href} className="sv-biz-photo-in" aria-label={`${b.title} 자세히 보기`}>
                 <Image src={src("business", b.photo.file)} alt={b.photo.alt} fill sizes="(max-width: 900px) 100vw, 46vw" />
                 <span className="sv-biz-no" aria-hidden="true">{b.no}</span>
-              </div>
+                <span className="sv-biz-go" aria-hidden="true">
+                  자세히 보기 <span>→</span>
+                </span>
+              </Link>
             </div>
             <div className="sv-biz-body" data-reveal style={delay(1)}>
               <p className="sv-biz-kicker">BUSINESS {b.no}</p>
-              <h2 id={`${b.id}-title`}>{b.title}</h2>
+              <h2 id={`${b.id}-title`}>
+                <Link href={b.href}>{b.title}</Link>
+              </h2>
               <p className="sv-biz-desc">{b.desc}</p>
               <ul className="sv-tasks" aria-label="하는 일">
                 {b.tasks.map((t) => (
@@ -143,11 +151,9 @@ export default function ServicesPage() {
                   </div>
                 ))}
               </dl>
-              {b.detail && (
-                <Link href={b.detail} className="sv-more">
-                  자세히 보기 <span aria-hidden="true">→</span>
-                </Link>
-              )}
+              <Link href={b.href} className="sv-more">
+                {b.title} 자세히 보기 <span aria-hidden="true">→</span>
+              </Link>
               {b.work && (
                 <Link href="/projects" className="sv-work">
                   <span>{b.work.label}</span>
@@ -272,10 +278,14 @@ const svStyles = `
 .sv-biz-inner { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 88px); align-items: center; }
 .sv-biz-flip .sv-biz-photo { order: 2; }
 .sv-biz-photo { position: relative; aspect-ratio: 4 / 3; }
-.sv-biz-photo-in { position: absolute; inset: 0; overflow: hidden; background: #0b2350; transition: clip-path 1.3s cubic-bezier(0.77, 0, 0.18, 1); }
+.sv-biz-photo-in { position: absolute; inset: 0; display: block; overflow: hidden; background: #0b2350; transition: clip-path 1.3s cubic-bezier(0.77, 0, 0.18, 1); }
 .sv-biz-photo img { object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 .sv-biz-no { position: absolute; left: 24px; bottom: 12px; font-size: clamp(64px, 7vw, 104px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35); }
 .sv-biz-kicker { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #6f7f99; }
+.sv-biz-go { position: absolute; top: 50%; left: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 132px; height: 132px; border-radius: 50%; background: rgba(11, 35, 80, 0.88); color: #fff; font-size: 15px; font-weight: 700; opacity: 0; transform: translate(-50%, -50%) scale(0.6); transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); pointer-events: none; }
+.sv-biz-go span { font-size: 20px; }
+.sv-biz-photo-in:focus-visible { outline: 3px solid #003594; outline-offset: 4px; }
+.sv-biz-body h2 a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .sv-biz-body h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 800; letter-spacing: -0.02em; color: #0b2350; }
 .sv-biz-desc { margin: 16px 0 28px; font-size: 17px; line-height: 1.7; color: #555; }
 .sv-tasks { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 28px; padding: 0; }
@@ -348,6 +358,8 @@ const svStyles = `
   .sv-tabs a:hover { color: #0b2350; }
   .sv-tabs a:hover::after { transform: scaleX(1); }
   .sv-biz-photo:hover img { transform: scale(1.05); }
+  .sv-biz-photo:hover .sv-biz-go { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .sv-biz-body h2 a:hover { background-size: 100% 2px; }
   .sv-more:hover { background: #0b2350; color: #fff; }
   .sv-more:hover span { transform: translateX(6px); }
   .sv-work:hover::before { transform: scaleX(1); }
