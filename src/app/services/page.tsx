@@ -277,10 +277,13 @@ const svStyles = `
 .sv-rows > div { display: grid; grid-template-columns: 96px 1fr; gap: 16px; }
 .sv-rows dt { font-size: 14px; font-weight: 700; color: #6f7f99; }
 .sv-rows dd { margin: 0; font-size: 15px; line-height: 1.6; color: #333; }
-.sv-work { display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 18px 22px; background: #0b2350; color: #fff; text-decoration: none; transition: background-color 0.3s ease; }
-.sv-work > span:first-child { font-size: 15px; color: rgba(255, 255, 255, 0.75); }
+/* 실적 바로가기: 밝은 바탕에 남색 숫자, 호버하면 남색으로 채워짐 */
+.sv-work { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 18px 22px; border-left: 3px solid #0b2350; background: #f2f5fa; color: #0b2350; text-decoration: none; overflow: hidden; }
+.sv-work::before { content: ""; position: absolute; inset: 0; background: #0b2350; transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.sv-work > * { position: relative; transition: color 0.3s ease, transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease; }
+.sv-work > span:first-child { font-size: 15px; color: #6f7f99; }
 .sv-work strong { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.sv-work-arrow { margin-left: auto; font-size: 18px; transition: transform 0.3s ease; }
+.sv-work-arrow { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid #c9d1df; border-radius: 50%; font-size: 15px; }
 
 /* 일하는 곳 */
 .sv-fields { padding: clamp(80px, 11vh, 120px) 0; background: #f2f2f2; }
@@ -335,8 +338,10 @@ const svStyles = `
   .sv-tabs a:hover { color: #0b2350; }
   .sv-tabs a:hover::after { transform: scaleX(1); }
   .sv-biz-photo:hover img { transform: scale(1.05); }
-  .sv-work:hover { background: #003594; }
-  .sv-work:hover .sv-work-arrow { transform: translateX(6px); }
+  .sv-work:hover::before { transform: scaleX(1); }
+  .sv-work:hover > * { color: #fff; }
+  .sv-work:hover > span:first-child { color: rgba(255, 255, 255, 0.7); }
+  .sv-work:hover .sv-work-arrow { border-color: #fff; background: #fff; color: #0b2350; transform: translateX(4px); }
   .sv-field-list li:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(11, 35, 80, 0.1); }
   .dr-btn-navy:hover { background: #002a78; }
   .dr-btn-line:hover { border-color: #0b2350; background: #0b2350; color: #fff; }
