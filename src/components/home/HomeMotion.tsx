@@ -32,7 +32,42 @@ export default function HomeMotion() {
       { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
     );
     pending.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    // 실적 숫자: 화면에 들어오면 0부터 세어 올라감 (첫 화면 밖에 있는 숫자만)
+    const counters = Array.from(document.querySelectorAll<HTMLElement>(".dr [data-count]")).filter(
+      (el) => el.getBoundingClientRect().top > viewH * 0.92,
+    );
+    const frames: number[] = [];
+    const format = (n: number) => String(n).padStart(2, "0");
+    counters.forEach((el) => (el.textContent = format(0)));
+    const countObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          countObserver.unobserve(el);
+          const target = Number(el.dataset.count) || 0;
+          const start = performance.now();
+          const duration = 1400;
+          const tick = (now: number) => {
+            const t = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = format(Math.round(target * eased));
+            if (t < 1) frames.push(requestAnimationFrame(tick));
+          };
+          frames.push(requestAnimationFrame(tick));
+        });
+      },
+      { threshold: 0.4 },
+    );
+    counters.forEach((el) => countObserver.observe(el));
+
+    return () => {
+      observer.disconnect();
+      countObserver.disconnect();
+      frames.forEach((f) => cancelAnimationFrame(f));
+      counters.forEach((el) => (el.textContent = format(Number(el.dataset.count) || 0)));
+    };
   }, []);
 
   return null;
