@@ -20,12 +20,12 @@ const associations = (history.find((g) => g.era === "2019")?.items ?? []).length
 const cleaningGear = equipment.cleaning.flatMap((e) => (e.photo ? [{ label: e.label, photo: e.photo }] : []));
 const cleaningWorks = projectGroups.find((g) => g.id === "cleaning")?.names ?? [];
 
-// 2. 이런 고민 → 해결 (사진·고민·해결)
+// 2. 이런 고민 (사진·고민)
 const worries = [
-  { photo: src("fields", "930552948"), q: "경비와 미화 업체를\n따로 관리하기 번거로워요", a: "한 회사가 경비와 미화 인력을 함께 배치합니다" },
-  { photo: src("business", "1966896194"), q: "건물 청결 상태가\n들쭉날쭉해요", a: "고압세척기·광택기 등 전문 장비로 관리합니다" },
-  { photo: src("business", "1263806159"), q: "주차장 운영이\n늘 혼잡해요", a: "주차시설 운영과 차량 통제 인력을 둡니다" },
-  { photo: src("fields", "128985853"), q: "시설이 낡아 가는 게\n걱정돼요", a: "예방점검으로 시설물 수명을 늘립니다" },
+  { photo: src("fields", "930552948"), q: "경비와 미화 업체를\n따로 관리하기 번거로워요" },
+  { photo: src("business", "1966896194"), q: "건물 청결 상태가\n들쭉날쭉해요" },
+  { photo: src("business", "1263806159"), q: "주차장 운영이\n늘 혼잡해요" },
+  { photo: src("fields", "128985853"), q: "시설이 낡아 가는 게\n걱정돼요" },
 ];
 
 // 3. 서비스 구성 (옆으로 펼쳐지는 사진 패널)
@@ -149,13 +149,12 @@ export default function FacilityManagementPage() {
           </header>
           <ul className="fm-worry-list">
             {worries.map((w, i) => (
-              <li key={w.a} className="fm-worry-card" data-reveal style={delay(i)}>
+              <li key={w.q} className="fm-worry-card" data-reveal style={delay(i)}>
                 <span className="fm-worry-photo">
                   <Image src={w.photo} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" />
                 </span>
                 <span className="fm-worry-text">
                   <strong>{w.q}</strong>
-                  <span>{w.a}</span>
                 </span>
               </li>
             ))}
@@ -366,10 +365,8 @@ const fmStyles = `
 .fm-worry-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; color: #111; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease; }
 .fm-worry-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #dfe3ea; }
 .fm-worry-photo img { object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.fm-worry-text { display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 30px; }
+.fm-worry-text { display: flex; flex-direction: column; padding: 26px 24px 30px; }
 .fm-worry-text strong { font-size: 19px; line-height: 1.4; white-space: pre-line; }
-.fm-worry-text span { font-size: 15px; line-height: 1.6; color: #003594; font-weight: 700; }
-.fm-worry-text span::before { content: "→ "; }
 
 /* 서비스 구성 */
 .fm-parts { padding: clamp(90px, 12vh, 130px) 0; background: #eef2fa; }
